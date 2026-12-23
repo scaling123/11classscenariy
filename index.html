@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новогодний квиз-шоу • 11 класс</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js для звуковых эффектов и синтеза мелодий без внешних файлов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#0A1324',
+                        surface: '#111F38',
+                        surfaceLight: '#1A2D4D',
+                        stroke: '#284066',
+                        cream: '#FAF6EE',
+                        muted: '#9FB1C9',
+                        gold: '#E5BC69',
+                        goldHover: '#F1CB7B',
+                        pine: '#1F6E58',
+                        crimson: '#C84B58',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Базовый фон — зимняя новогодняя ночь (без неона) */
+        html, body {
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            color: #FAF6EE;
+            background: linear-gradient(180deg, #071020 0%, #0D1B33 48%, #142847 82%, #1A3356 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Декоративный зимний пейзаж на заднем плане */
+        .winter-backdrop {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Мягкая зимняя луна */
+        .winter-moon {
+            position: absolute;
+            top: 88px;
+            right: 7%;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #FFFDF5 0%, #F5E6C4 55%, rgba(245, 230, 196, 0.25) 100%);
+            box-shadow: 0 0 60px 18px rgba(245, 230, 196, 0.16), 0 0 120px 40px rgba(173, 210, 255, 0.08);
+            opacity: 0.9;
+        }
+
+        /* Лёгкое мерцание звёзд */
+        .star-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: #FFF9EB;
+            animation: twinkle 3.6s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.9); }
+            50% { opacity: 0.9; transform: scale(1.25); }
+        }
+
+        /* Новогодняя гирлянда под верхней панелью */
+        .garland-wrap {
+            position: relative;
+            width: 100%;
+            height: 24px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        .garland-wire {
+            position: absolute;
+            top: 0;
+            left: -2%;
+            width: 104%;
+            height: 12px;
+            border-bottom: 1.5px solid rgba(159, 177, 201, 0.28);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .garland-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 6px;
+            width: 100%;
+        }
+
+        .bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 50% 50% 45% 45%;
+            position: relative;
+            animation: bulbGlow 2.4s ease-in-out infinite alternate;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 2px;
+            width: 4px;
+            height: 3px;
+            background: #475569;
+            border-radius: 1px;
+        }
+
+        .bulb-gold {
+            background: #F6D588;
+            box-shadow: 0 0 10px 2px rgba(246, 213, 136, 0.7);
+        }
+        .bulb-red {
+            background: #E06A76;
+            box-shadow: 0 0 10px 2px rgba(224, 106, 118, 0.65);
+            animation-delay: 0.6s;
+        }
+        .bulb-green {
+            background: #5CC4A1;
+            box-shadow: 0 0 10px 2px rgba(92, 196, 161, 0.65);
+            animation-delay: 1.2s;
+        }
+        .bulb-warm {
+            background: #FFF0C9;
+            box-shadow: 0 0 10px 2px rgba(255, 240, 201, 0.7);
+            animation-delay: 1.8s;
+        }
+
+        @keyframes bulbGlow {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Стеклянные зимние карточки */
+        .card-panel {
+            background: rgba(15, 29, 53, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 20px 50px rgba(4, 10, 22, 0.45);
+        }
+
+        .header-glass {
+            background: rgba(9, 18, 34, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Ячейки Своей Игры */
+        .jeopardy-cell {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .jeopardy-cell:not(:disabled):hover {
+            transform: translateY(-3px);
+            border-color: rgba(229, 188, 105, 0.75);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            background-color: rgba(26, 45, 77, 0.95);
+        }
+
+        .jeopardy-cell:disabled {
+            opacity: 0.28;
+            cursor: not-allowed;
+            background-color: rgba(10, 19, 36, 0.55);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Плавное появление секций */
+        .animate-fade-up {
+            animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Холсты снега и конфетти */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Анимация эквалайзера для раунда «Угадай мелодию» */
+        .eq-bar {
+            width: 6px;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #F1CB7B 0%, #E5BC69 100%);
+            transition: height 0.2s ease;
+        }
+
+        .eq-playing .eq-bar {
+            animation: eqBounce 0.65s ease-in-out infinite alternate;
+        }
+        .eq-playing .eq-bar:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.52s; }
+        .eq-playing .eq-bar:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.72s; }
+        .eq-playing .eq-bar:nth-child(4) { animation-delay: 0.08s; animation-duration: 0.48s; }
+        .eq-playing .eq-bar:nth-child(5) { animation-delay: 0.30s; animation-duration: 0.60s; }
+        .eq-playing .eq-bar:nth-child(6) { animation-delay: 0.18s; animation-duration: 0.55s; }
+        .eq-playing .eq-bar:nth-child(7) { animation-delay: 0.05s; animation-duration: 0.68s; }
+        .eq-playing .eq-bar:nth-child(8) { animation-delay: 0.22s; animation-duration: 0.50s; }
+        .eq-playing .eq-bar:nth-child(9) { animation-delay: 0.14s; animation-duration: 0.62s; }
+
+        @keyframes eqBounce {
+            0% { height: 10px; opacity: 0.55; }
+            100% { height: 48px; opacity: 1; }
+        }
+
+        /* Тонкий скроллбар для мобильной навигации */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Лёгкая подсветка при изменении счёта команды */
+        @keyframes scorePulse {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.08); border-color: rgba(229, 188, 105, 0.85); }
+            100% { transform: scale(1); }
+        }
+        .score-flash {
+            animation: scorePulse 0.35s ease-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen select-none relative">
+
+    <!-- ЗИМНИЙ ПЕЙЗАЖ НА ФОНЕ (луна, звёзды, заснеженный лес) -->
+    <div class="winter-backdrop" aria-hidden="true">
+        <div class="winter-moon"></div>
+        <!-- Звёзды -->
+        <span class="star-dot" style="top:11%;left:9%;width:2px;height:2px;animation-delay:0.2s;"></span>
+        <span class="star-dot" style="top:18%;left:22%;width:3px;height:3px;animation-delay:1.1s;"></span>
+        <span class="star-dot" style="top:14%;left:39%;width:2px;height:2px;animation-delay:0.7s;"></span>
+        <span class="star-dot" style="top:24%;left:54%;width:2px;height:2px;animation-delay:1.9s;"></span>
+        <span class="star-dot" style="top:12%;left:68%;width:3px;height:3px;animation-delay:0.4s;"></span>
+        <span class="star-dot" style="top:27%;left:82%;width:2px;height:2px;animation-delay:2.3s;"></span>
+        <span class="star-dot" style="top:32%;left:14%;width:2px;height:2px;animation-delay:1.5s;"></span>
+        <span class="star-dot" style="top:21%;left:74%;width:2px;height:2px;animation-delay:2.8s;"></span>
+        <span class="star-dot" style="top:36%;left:45%;width:2px;height:2px;animation-delay:0.9s;"></span>
+
+        <!-- Силуэт заснеженного леса и сугробов внизу экрана -->
+        <svg class="absolute bottom-0 left-0 w-full h-44 sm:h-60 opacity-80" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none">
+            <!-- Дальний холм -->
+            <path d="M0 190 Q 320 130 680 175 T 1440 165 L 1440 260 L 0 260 Z" fill="#0E203C"/>
+            <!-- Дальний лес -->
+            <g fill="#0A1930">
+                <polygon points="60,185 88,115 116,185"/>
+                <polygon points="105,190 138,100 171,190"/>
+                <polygon points="210,180 236,120 262,180"/>
+                <polygon points="340,175 372,98 404,175"/>
+                <polygon points="480,185 508,125 536,185"/>
+                <polygon points="620,188 648,132 676,188"/>
+                <polygon points="810,188 840,115 870,188"/>
+                <polygon points="940,185 975,102 1010,185"/>
+                <polygon points="1090,182 1122,118 1154,182"/>
+                <polygon points="1220,180 1258,92 1296,180"/>
+                <polygon points="1330,184 1364,112 1398,184"/>
+            </g>
+            <!-- Ближние ёлки -->
+            <g fill="#071326">
+                <polygon points="-10,235 35,130 80,235"/>
+                <polygon points="130,238 168,148 206,238"/>
+                <polygon points="265,240 295,165 325,240"/>
+                <polygon points="1135,240 1172,145 1209,240"/>
+                <polygon points="1265,235 1315,120 1365,235"/>
+                <polygon points="1370,240 1412,150 1454,240"/>
+            </g>
+            <!-- Мягкий снежный сугроб на переднем плане -->
+            <path d="M0 228 Q 280 198 620 226 T 1240 218 Q 1350 212 1440 222 L 1440 260 L 0 260 Z" fill="#182F50"/>
+            <path d="M0 242 Q 380 222 760 244 T 1440 236 L 1440 260 L 0 260 Z" fill="#213B61" opacity="0.7"/>
+        </svg>
+    </div>
+
+    <!-- ХОЛСТ ПАДАЮЩЕГО СНЕГА -->
+    <canvas id="snow-canvas"></canvas>
+    <!-- ХОЛСТ КОНФЕТТИ ДЛЯ ФИНАЛА -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ И СЧЁТА -->
+    <header class="header-glass sticky top-0 z-30 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Лого и навигация по раундам -->
+            <div class="flex items-center gap-2.5 min-w-0 max-w-full">
+                <button onclick="goToStage(0)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-gold/15 border border-gold/40 text-gold text-xs font-extrabold tracking-wider uppercase hover:bg-gold/25 transition">
+                    ❄ 11 КЛАСС • 2027
+                </button>
+                <nav class="flex items-center gap-1 bg-surface/80 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar">
+                    <button onclick="goToStage(0)" data-stage="0" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">Старт</button>
+                    <button onclick="goToStage(1)" data-stage="1" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">1. Истина</button>
+                    <button onclick="goToStage(2)" data-stage="2" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">2. Своя игра</button>
+                    <button onclick="goToStage(3)" data-stage="3" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">3. Хроно</button>
+                    <button onclick="goToStage(4)" data-stage="4" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">4. История</button>
+                    <button onclick="goToStage(5)" data-stage="5" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">5. Мелодия</button>
+                    <button onclick="goToStage(6)" data-stage="6" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">6. Блиц</button>
+                    <button onclick="goToStage(7)" data-stage="7" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">7. Премия</button>
+                    <button onclick="goToStage(8)" data-stage="8" class="stage-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">Финал</button>
+                </nav>
+            </div>
+
+            <!-- Правые кнопки управления -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleSnow()" id="snow-toggle-btn" title="Снег вкл/выкл" class="px-2.5 py-1.5 rounded-xl bg-surfaceLight/80 hover:bg-stroke border border-white/10 text-xs font-bold text-cream transition">
+                    ❄️
+                </button>
+                <button onclick="toggleSound()" id="sound-toggle-btn" title="Звук вкл/выкл" class="px-2.5 py-1.5 rounded-xl bg-surfaceLight/80 hover:bg-stroke border border-white/10 text-xs font-bold text-cream transition">
+                    🔊
+                </button>
+                <button onclick="openResetModal()" title="Сбросить прогресс" class="px-2.5 py-1.5 rounded-xl bg-surfaceLight/80 hover:bg-crimson/30 border border-white/10 hover:border-crimson/50 text-xs font-bold text-muted hover:text-cream transition">
+                    ↺
+                </button>
+                <button onclick="toggleFullscreen()" id="fullscreen-btn" title="На весь экран (F11)" class="px-2.5 py-1.5 rounded-xl bg-surfaceLight/80 hover:bg-stroke border border-white/10 text-xs font-bold text-cream transition">
+                    ⛶
+                </button>
+            </div>
+        </div>
+
+        <!-- ПАНЕЛЬ КОМАНД И СЧЁТА (всегда видна сверху) -->
+        <div class="border-t border-white/5 bg-canvas/50">
+            <div id="teams-bar" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-start gap-2"></div>
+        </div>
+    </header>
+
+    <!-- НОВОГОДНЯЯ ГИРЛЯНДА -->
+    <div class="garland-wrap" aria-hidden="true">
+        <div class="garland-wire"></div>
+        <div class="garland-lights">
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-green"></span>
+            <span class="bulb bulb-warm"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-green"></span>
+            <span class="bulb bulb-warm"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-green"></span>
+            <span class="bulb bulb-warm"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-green"></span>
+            <span class="bulb bulb-warm"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-red"></span>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== ЭТАП 0: СТАРТ И НАСТРОЙКА КОМАНД ==================== -->
+        <section id="stage-0" class="stage-section animate-fade-up max-w-4xl mx-auto w-full space-y-8">
+            <div class="text-center space-y-3">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/35 text-gold text-xs font-extrabold tracking-widest uppercase">
+                    ✨ Новогодний классный час
+                </div>
+                <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-cream leading-tight">
+                    Последний школьный <span class="text-gold">Новый год</span>
+                </h1>
+                <p class="text-muted text-base sm:text-lg font-medium">11 класс • Итоги 2026 → 2027</p>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-cream">Команды</h2>
+                    <button onclick="addTeam()" id="add-team-btn" class="px-4 py-2 rounded-xl bg-surfaceLight hover:bg-stroke border border-white/10 text-xs sm:text-sm font-bold text-cream transition">
+                        + Команда
+                    </button>
+                </div>
+
+                <div id="setup-teams-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+                <div class="pt-3 flex justify-center">
+                    <button onclick="goToStage(1)" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-black text-lg shadow-xl shadow-gold/20 transition transform hover:scale-[1.02] active:scale-[0.98]">
+                        Начать игру →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 1: БЛИЖЕ К ИСТИНЕ (10 ВОПРОСОВ) ==================== -->
+        <section id="stage-1" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 1 • +300 баллов</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Ближе к истине</h2>
+                </div>
+                <span id="bet-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 10</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-10 space-y-6">
+                <h3 id="bet-question-text" class="text-2xl sm:text-3xl font-bold text-cream leading-snug"></h3>
+
+                <!-- Таймер на 1 минуту с паузой -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="toggleBetTimer()" id="bet-timer-btn" class="px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-stroke border border-white/10 text-sm font-semibold text-cream transition">
+                        ▶ Старт (1 мин)
+                    </button>
+                    <button onclick="resetBetTimer()" class="px-3 py-2.5 rounded-xl bg-surface hover:bg-surfaceLight border border-white/10 text-sm font-semibold text-muted hover:text-cream transition" title="Сбросить таймер">
+                        ↺
+                    </button>
+                    <span id="bet-timer-display" class="text-2xl font-black font-mono text-gold ml-1">01:00</span>
+                </div>
+
+                <!-- Блок правильного ответа -->
+                <div id="bet-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 animate-fade-up">
+                    <div id="bet-answer-value" class="text-3xl sm:text-4xl font-black text-cream"></div>
+                    <p id="bet-answer-note" class="text-sm sm:text-base text-cream/80"></p>
+                    <div class="pt-3 border-t border-pine/30 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить +300 баллов?</p>
+                        <div id="bet-award-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button onclick="revealBetAnswer()" id="bet-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                        Показать ответ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevBet()" class="px-4 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                        <button onclick="nextBet()" id="bet-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 2: СВОЯ ИГРА (4×4) ==================== -->
+        <section id="stage-2" class="stage-section hidden animate-fade-up max-w-6xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 2</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Своя игра</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="jeopardy-progress" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">0 / 16</span>
+                    <button onclick="goToStage(3)" class="px-5 py-2 rounded-xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Раунд 3 →</button>
+                </div>
+            </div>
+
+            <div class="card-panel rounded-3xl p-4 sm:p-6 overflow-x-auto">
+                <div id="jeopardy-board" class="min-w-[600px] space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 3: ЧТО БЫЛО РАНЬШЕ? (10 ПАР) ==================== -->
+        <section id="stage-3" class="stage-section hidden animate-fade-up max-w-5xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 3 • +200 баллов</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Что было раньше?</h2>
+                </div>
+                <span id="chrono-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 10</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Карточка А -->
+                    <div id="chrono-card-a" class="rounded-2xl p-6 sm:p-8 bg-surfaceLight/80 border-2 border-white/10 flex flex-col justify-between min-h-[190px] transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-gold/15 text-gold text-xs font-black tracking-wider">А</span>
+                            <span id="chrono-badge-a" class="hidden px-3 py-1 rounded-lg bg-pine text-cream text-xs font-bold">✓ Раньше</span>
+                        </div>
+                        <h3 id="chrono-title-a" class="text-xl sm:text-2xl font-bold text-cream my-4 leading-snug"></h3>
+                        <div id="chrono-year-a" class="hidden text-2xl sm:text-3xl font-black text-gold"></div>
+                    </div>
+
+                    <!-- Карточка Б -->
+                    <div id="chrono-card-b" class="rounded-2xl p-6 sm:p-8 bg-surfaceLight/80 border-2 border-white/10 flex flex-col justify-between min-h-[190px] transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-gold/15 text-gold text-xs font-black tracking-wider">Б</span>
+                            <span id="chrono-badge-b" class="hidden px-3 py-1 rounded-lg bg-pine text-cream text-xs font-bold">✓ Раньше</span>
+                        </div>
+                        <h3 id="chrono-title-b" class="text-xl sm:text-2xl font-bold text-cream my-4 leading-snug"></h3>
+                        <div id="chrono-year-b" class="hidden text-2xl sm:text-3xl font-black text-gold"></div>
+                    </div>
+                </div>
+
+                <!-- Ответ и начисление баллов -->
+                <div id="chrono-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 animate-fade-up">
+                    <p id="chrono-answer-note" class="text-sm sm:text-base text-cream/90 font-medium"></p>
+                    <div class="pt-3 border-t border-pine/30 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить +200 баллов?</p>
+                        <div id="chrono-award-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button onclick="revealChronoAnswer()" id="chrono-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                        Показать ответ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevChrono()" class="px-4 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                        <button onclick="nextChrono()" id="chrono-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 4: ИСТОРИЯ РОССИИ (6 ВОПРОСОВ) ==================== -->
+        <section id="stage-4" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 4 • +200 баллов</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">История России</h2>
+                </div>
+                <span id="history-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 6</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-10 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-surfaceLight/90 border border-white/10 text-gold text-xs font-bold uppercase tracking-wider" id="history-era-badge">
+                    Эпоха
+                </div>
+                <h3 id="history-question-text" class="text-2xl sm:text-3xl font-bold text-cream leading-snug"></h3>
+
+                <!-- Таймер на 1 минуту с паузой -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="toggleHistoryTimer()" id="history-timer-btn" class="px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-stroke border border-white/10 text-sm font-semibold text-cream transition">
+                        ▶ Старт (1 мин)
+                    </button>
+                    <button onclick="resetHistoryTimer()" class="px-3 py-2.5 rounded-xl bg-surface hover:bg-surfaceLight border border-white/10 text-sm font-semibold text-muted hover:text-cream transition" title="Сбросить таймер">
+                        ↺
+                    </button>
+                    <span id="history-timer-display" class="text-2xl font-black font-mono text-gold ml-1">01:00</span>
+                </div>
+
+                <!-- Блок правильного ответа -->
+                <div id="history-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 animate-fade-up">
+                    <div id="history-answer-value" class="text-2xl sm:text-3xl font-black text-cream"></div>
+                    <p id="history-answer-note" class="text-sm sm:text-base text-cream/85"></p>
+                    <div class="pt-3 border-t border-pine/30 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить +200 баллов?</p>
+                        <div id="history-award-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button onclick="revealHistoryAnswer()" id="history-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                        Показать ответ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevHistory()" class="px-4 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                        <button onclick="nextHistory()" id="history-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 5: УГАДАЙ МЕЛОДИЮ (10 ТРЕКОВ) ==================== -->
+        <section id="stage-5" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 5 • +200 баллов</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Угадай мелодию</h2>
+                </div>
+                <span id="melody-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 10</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-10 space-y-6 text-center">
+                <div class="space-y-4">
+                    <div id="melody-track-label" class="text-2xl sm:text-3xl font-black text-cream tracking-tight">Трек #1</div>
+
+                    <!-- Эквалайзер -->
+                    <div id="melody-visualizer" class="h-16 flex items-center justify-center gap-2">
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                    </div>
+
+                    <!-- Прогресс-бар воспроизведения -->
+                    <div class="max-w-md mx-auto w-full bg-surfaceLight/80 h-2 rounded-full overflow-hidden border border-white/10">
+                        <div id="melody-progress" class="h-full bg-gold transition-all duration-100" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Кнопка включения / остановки трека -->
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="toggleMelodyPlay()" id="melody-play-btn" class="px-8 py-4 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-black text-base sm:text-lg shadow-lg shadow-gold/20 transition transform hover:scale-[1.02] active:scale-[0.98]">
+                            ▶ Включить мелодию
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ответ (скрыт до нажатия) -->
+                <div id="melody-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 text-left animate-fade-up">
+                    <div id="melody-answer-title" class="text-2xl sm:text-3xl font-black text-cream"></div>
+                    <p id="melody-answer-artist" class="text-sm text-cream/80 font-medium"></p>
+                    <div class="pt-3 border-t border-pine/30 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить +200 баллов?</p>
+                        <div id="melody-award-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button onclick="revealMelodyAnswer()" id="melody-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                        Показать ответ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevMelody()" class="px-4 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                        <button onclick="nextMelody()" id="melody-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 6: БЛИЦ-ОПРОС (10 ВОПРОСОВ) ==================== -->
+        <section id="stage-6" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 6 • +100 баллов</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Блиц-опрос</h2>
+                </div>
+                <span id="blitz-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 10</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-10 space-y-6">
+                <h3 id="blitz-question-text" class="text-2xl sm:text-3xl font-bold text-cream leading-snug"></h3>
+
+                <!-- Быстрый таймер на 15 секунд -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="toggleBlitzTimer()" id="blitz-timer-btn" class="px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-stroke border border-white/10 text-sm font-semibold text-cream transition">
+                        ▶ Старт (15 сек)
+                    </button>
+                    <button onclick="resetBlitzTimer()" class="px-3 py-2.5 rounded-xl bg-surface hover:bg-surfaceLight border border-white/10 text-sm font-semibold text-muted hover:text-cream transition" title="Сбросить таймер">
+                        ↺
+                    </button>
+                    <span id="blitz-timer-display" class="text-2xl font-black font-mono text-gold ml-1">00:15</span>
+                </div>
+
+                <!-- Ответ -->
+                <div id="blitz-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 animate-fade-up">
+                    <div id="blitz-answer-value" class="text-2xl sm:text-3xl font-black text-cream"></div>
+                    <div class="pt-3 border-t border-pine/30 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить +100 баллов?</p>
+                        <div id="blitz-award-buttons" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <button onclick="revealBlitzAnswer()" id="blitz-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                        Показать ответ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevBlitz()" class="px-4 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                        <button onclick="nextBlitz()" id="blitz-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 7: ПРЕМИЯ КЛАССА (8 НОМИНАЦИЙ) ==================== -->
+        <section id="stage-7" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold">Раунд 7</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-cream mt-1">Премия класса</h2>
+                </div>
+                <span id="award-counter" class="text-sm font-bold text-cream/80 bg-surface/80 px-3.5 py-1.5 rounded-xl border border-white/10">1 / 8</span>
+            </div>
+
+            <div class="card-panel rounded-3xl p-8 sm:p-12 text-center space-y-6">
+                <div class="text-5xl" id="award-emoji">🏆</div>
+                <div class="space-y-3">
+                    <h3 id="award-title" class="text-2xl sm:text-4xl font-black text-cream"></h3>
+                    <p id="award-desc" class="text-muted text-base sm:text-lg max-w-xl mx-auto leading-relaxed"></p>
+                </div>
+
+                <!-- Обратный отсчёт 3-2-1 -->
+                <div class="py-4">
+                    <button onclick="runCountdown321()" id="countdown-321-btn" class="px-8 py-4 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-black text-lg shadow-lg shadow-gold/20 transition transform hover:scale-105">
+                        3 — 2 — 1!
+                    </button>
+                    <div id="countdown-321-display" class="hidden text-5xl sm:text-7xl font-black text-gold tracking-wider"></div>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                    <button onclick="prevAward()" class="px-5 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-semibold text-sm transition">← Назад</button>
+                    <button onclick="nextAward()" id="award-next-btn" class="px-6 py-3 rounded-2xl bg-cream hover:bg-white text-canvas font-bold text-sm transition">Дальше →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 8: ФИНАЛ ==================== -->
+        <section id="stage-8" class="stage-section hidden animate-fade-up max-w-4xl mx-auto w-full text-center space-y-8">
+            <div class="space-y-3">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs font-extrabold uppercase tracking-widest">
+                    🎄 Итоги игры
+                </div>
+                <h2 class="text-4xl sm:text-6xl font-black text-cream">С наступающим <span class="text-gold">2027</span>!</h2>
+            </div>
+
+            <div class="card-panel rounded-3xl p-6 sm:p-8 space-y-4 text-left">
+                <div id="final-leaderboard" class="space-y-3"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="launchConfetti()" class="px-7 py-3.5 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-black text-sm sm:text-base transition">
+                    🎉 Запустить конфетти
+                </button>
+                <button onclick="goToStage(0)" class="px-7 py-3.5 rounded-2xl bg-surfaceLight hover:bg-stroke border border-white/10 text-cream font-bold text-sm sm:text-base transition">
+                    На стартовый экран
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО ВОПРОСА «СВОЕЙ ИГРЫ» -->
+    <div id="jeopardy-modal" class="hidden fixed inset-0 z-50 bg-canvas/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="card-panel rounded-3xl max-w-3xl w-full p-6 sm:p-10 space-y-6 animate-fade-up border border-gold/30">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-category" class="px-3 py-1 rounded-xl bg-surfaceLight text-cream text-xs sm:text-sm font-bold border border-white/10"></span>
+                    <span id="modal-points" class="px-3 py-1 rounded-xl bg-gold/20 text-gold text-xs sm:text-sm font-black border border-gold/40"></span>
+                </div>
+                <button onclick="closeJeopardyModal()" class="w-9 h-9 rounded-xl bg-surfaceLight hover:bg-stroke text-muted hover:text-cream font-bold transition flex items-center justify-center">✕</button>
+            </div>
+
+            <h3 id="modal-question" class="text-2xl sm:text-3xl font-bold text-cream leading-snug"></h3>
+
+            <!-- Таймер на 1 минуту с паузой -->
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="toggleModalTimer()" id="modal-timer-btn" class="px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-stroke border border-white/10 text-sm font-semibold text-cream transition">
+                    ▶ Старт (1 мин)
+                </button>
+                <button onclick="resetModalTimer()" class="px-3 py-2.5 rounded-xl bg-surface hover:bg-surfaceLight border border-white/10 text-sm font-semibold text-muted hover:text-cream transition" title="Сбросить таймер">
+                    ↺
+                </button>
+                <span id="modal-timer-display" class="text-2xl font-black font-mono text-gold ml-1">01:00</span>
+            </div>
+
+            <!-- Ответ -->
+            <div id="modal-answer-box" class="hidden p-5 rounded-2xl bg-pine/20 border border-pine/50 space-y-3 animate-fade-up">
+                <div id="modal-answer-text" class="text-xl sm:text-2xl font-black text-cream"></div>
+                <div class="pt-3 border-t border-pine/30 space-y-2">
+                    <p id="modal-award-label" class="text-xs font-bold uppercase tracking-wider text-cream/75">Кому начислить баллы?</p>
+                    <div id="modal-award-buttons" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                <button onclick="revealModalAnswer()" id="modal-reveal-btn" class="px-6 py-3 rounded-2xl bg-gold hover:bg-goldHover text-canvas font-extrabold text-sm transition">
+                    Показать ответ
+                </button>
+                <button onclick="closeJeopardyModal(true)" class="px-6 py-3 rounded-2xl bg-surfaceLight hover:bg-stroke text-cream font-bold text-sm transition">
+                    Закрыть вопрос
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ СБРОСА (вместо confirm) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-canvas/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="card-panel rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 text-center animate-fade-up border border-crimson/40">
+            <div class="text-4xl">↺</div>
+            <h3 class="text-xl font-black text-cream">Сбросить весь прогресс?</h3>
+            <p class="text-sm text-muted">Все очки команд, закрытые вопросы и текущий раунд вернутся в начало.</p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-5 py-2.5 rounded-xl bg-surfaceLight hover:bg-stroke text-cream font-bold text-sm transition">
+                    Отмена
+                </button>
+                <button onclick="confirmResetGame()" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimson/85 text-cream font-bold text-sm transition">
+                    Сбросить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ О НАЧИСЛЕНИИ ОЧКОВ -->
+    <div id="score-toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-3 transition-all duration-200 px-5 py-2.5 rounded-2xl bg-surface/95 border border-gold/50 shadow-2xl text-cream font-extrabold text-sm sm:text-base flex items-center gap-2"></div>
+
+    <script>
+        // ==================== КЛЮЧ И СОСТОЯНИЕ ИГРЫ ====================
+        const STORAGE_KEY = 'ny_11grade_quiz_v6';
+
+        const TEAM_COLORS = [
+            'text-gold',
+            'text-emerald-400',
+            'text-rose-400',
+            'text-sky-300',
+            'text-amber-300',
+            'text-violet-300'
+        ];
+
+        const defaultTeams = [
+            { id: 1, name: 'Первый ряд', score: 0, color: 'text-gold' },
+            { id: 2, name: 'Второй ряд', score: 0, color: 'text-emerald-400' },
+            { id: 3, name: 'Третий ряд', score: 0, color: 'text-rose-400' }
+        ];
+
+        function createDefaultState() {
+            return {
+                currentStage: 0,
+                soundEnabled: true,
+                snowEnabled: true,
+                teams: JSON.parse(JSON.stringify(defaultTeams)),
+                usedCells: [],
+                jeopardyAwarded: {},
+                currentBetIdx: 0,
+                betAwarded: {},
+                currentChronoIdx: 0,
+                chronoAwarded: {},
+                currentHistoryIdx: 0,
+                historyAwarded: {},
+                currentMelodyIdx: 0,
+                melodyAwarded: {},
+                currentBlitzIdx: 0,
+                blitzAwarded: {},
+                currentAwardIdx: 0
+            };
+        }
+
+        let state = createDefaultState();
+
+        // ==================== БАЗА ВОПРОСОВ И МЕЛОДИЙ ====================
+
+        // Раунд 1: «Ближе к истине» (10 вопросов)
+        const betQuestions = [
+            {
+                q: 'Сколько секунд длится ровно один обычный (не високосный) год?',
+                a: '31 536 000 секунд',
+                note: '365 дней × 24 часа × 60 минут × 60 секунд.'
+            },
+            {
+                q: 'В каком году по телевизору впервые показали фильм «Ирония судьбы, или С лёгким паром!»?',
+                a: '1976 год',
+                note: 'Премьера состоялась 1 января 1976 года по Первой программе.'
+            },
+            {
+                q: 'Сколько всего уроков (примерно) среднестатистический школьник посещает за все 11 лет обучения?',
+                a: '10 500 уроков',
+                note: 'Около 950–1000 уроков в год с учётом младшей и старшей школы.'
+            },
+            {
+                q: 'Какой высоты (в метрах) была самая высокая живая новогодняя ёлка, когда-либо установленная в мире?',
+                a: '67 метров',
+                note: 'Её установили в Сиэтле (США) в 1950 году — выше 20-этажного дома.'
+            },
+            {
+                q: 'Сколько часовых поясов на территории России, то есть сколько раз в стране встречают Новый год?',
+                a: '11 раз',
+                note: 'Первыми встречают Камчатка и Чукотка, последним — Калининград.'
+            },
+            {
+                q: 'Сколько примерно килограммов мандаринов съедает средний житель России за один декабрь?',
+                a: '3,5 кг',
+                note: 'В среднем около 30–35 мандаринов на человека за предновогодний месяц.'
+            },
+            {
+                q: 'В каком году в России официально перенесли празднование Нового года на 1 января указом Петра I?',
+                a: '1699 год',
+                note: 'Указ вышел в декабре 1699 года, а первый январский Новый год встретили 1 января 1700 года.'
+            },
+            {
+                q: 'Сколько весит (в килограммах) самый большой в истории салат оливье, попавший в Книгу рекордов?',
+                a: '4 154 кг',
+                note: 'Рекорд поставили в Москве в 2019 году.'
+            },
+            {
+                q: 'Сколько километров составляет расстояние от Москвы до Великого Устюга (родины Деда Мороза) по дороге?',
+                a: '930 км',
+                note: 'На машине без остановок ехать примерно 12–13 часов.'
+            },
+            {
+                q: 'Сколько дней в среднем длится школьное обучение с 1 сентября 1-го класса до выпускного в 11-м (включая каникулы)?',
+                a: '3 950 дней',
+                note: 'Почти 10 лет и 10 месяцев — целая эпоха.'
+            }
+        ];
+
+        // Раунд 2: «Своя игра» (4 категории × 4 вопроса строго по возрастанию сложности)
+        const jeopardyData = [
+            {
+                category: 'Кино и сериалы',
+                questions: [
+                    {
+                        points: 100,
+                        q: 'В каком новогоднем фильме мальчик по имени Кевин случайно остаётся дома совсем один и защищает дом от двух грабителей?',
+                        a: '«Один дома» (Home Alone)'
+                    },
+                    {
+                        points: 200,
+                        q: 'Какой мультфильм о зелёном существе, решившем украсть Рождество у жителей Ктограда, сняли по книге Доктора Сьюза?',
+                        a: '«Гринч — похититель Рождества»'
+                    },
+                    {
+                        points: 300,
+                        q: 'В фильме «Гарри Поттер и философский камень» Гарри получает на своё первое Рождество в Хогвартсе подарок, когда-то принадлежавший его отцу. Что это было?',
+                        a: 'Мантия-невидимка'
+                    },
+                    {
+                        points: 400,
+                        q: 'В культовом советском фильме «Карнавальная ночь» герой исполняет песню «Пять минут». Назовите фамилию режиссёра, для которого этот фильм стал прорывом.',
+                        a: 'Эльдар Рязанов'
+                    }
+                ]
+            },
+            {
+                category: 'Школа и наука',
+                questions: [
+                    {
+                        points: 100,
+                        q: 'Какое агрегатное состояние воды возникает при замерзании водяного пара сразу в кристаллы снежинок, минуя жидкую фазу?',
+                        a: 'Твёрдое (процесс называется десублимацией)'
+                    },
+                    {
+                        points: 200,
+                        q: 'Сколько лучей (вершин) почти всегда имеет классическая идеальная снежинка благодаря строению молекулы воды?',
+                        a: '6 лучей (гексагональная симметрия)'
+                    },
+                    {
+                        points: 300,
+                        q: 'Какую известную физическую величину измеряют в кельвинах, и чему равна температура 0 °C по шкале Кельвина (с точностью до целого)?',
+                        a: 'Температура; 273 K (точнее 273,15 K)'
+                    },
+                    {
+                        points: 400,
+                        q: 'Какой химический элемент периодической таблицы отвечает за ярко-красный цвет новогодних фейерверков (его соли чаще всего используют в пиротехнике)?',
+                        a: 'Стронций (также допускается литий)'
+                    }
+                ]
+            },
+            {
+                category: 'Новогодний мир',
+                questions: [
+                    {
+                        points: 100,
+                        q: 'В какой стране на Новый год принято успеть съесть ровно 12 виноградин под 12 ударов часов?',
+                        a: 'Испания'
+                    },
+                    {
+                        points: 200,
+                        q: 'Жители какой страны традиционно празднуют Новый год посреди жаркого лета — часто прямо на пляже с барбекю?',
+                        a: 'Австралия (или страны Южного полушария: Новая Зеландия, Бразилия, Аргентина)'
+                    },
+                    {
+                        points: 300,
+                        q: 'В Японии в новогоднюю ночь в буддийских храмах колокол бьёт ровно 108 раз. Что символизирует это число?',
+                        a: '108 человеческих слабостей и пороков, от которых нужно очиститься перед новым годом'
+                    },
+                    {
+                        points: 400,
+                        q: 'Как называется знаменитая новогодняя традиция в Шотландии, когда первым гостем, переступившим порог дома после полуночи, желательно должен быть темноволосый мужчина с подарком?',
+                        a: 'Хогманай (Hogmanay) / «Первый шаг» (First-footing)'
+                    }
+                ]
+            },
+            {
+                category: 'Логика и факты',
+                questions: [
+                    {
+                        points: 100,
+                        q: 'Почему белый медведь в дикой природе никогда не ест пингвинов?',
+                        a: 'Они живут на разных полюсах (медведи — в Арктике, пингвины — в Южном полушарии)'
+                    },
+                    {
+                        points: 200,
+                        q: 'Человек выбежал под проливной дождь без зонта и шляпы, но ни один волос на его голове не промок. Как это возможно?',
+                        a: 'Он был лысым'
+                    },
+                    {
+                        points: 300,
+                        q: 'В какой европейской стране находится город, который по-русски часто называют «столицей Санта-Клауса» (Лапландия, прямо у Полярного круга)? Назовите страну и желательно город.',
+                        a: 'Финляндия (город Рованиеми)'
+                    },
+                    {
+                        points: 400,
+                        q: 'У вас есть два бикфордовых шнура. Каждый горит ровно 1 час, но сгорает неравномерно (половина может сгореть за 10 минут, а остальное за 50). Как с помощью них и зажигалки отмерить ровно 45 минут?',
+                        a: 'Поджечь первый шнур с двух концов, а второй — с одного. Когда первый догорит (прошло 30 мин), поджечь второй со второго конца — он догорит ровно за 15 минут.'
+                    }
+                ]
+            }
+        ];
+
+        // Раунд 3: «Что было раньше?» (10 пар событий)
+        const chronoPairs = [
+            {
+                a: { title: 'Вышел первый iPhone', year: 2007 },
+                b: { title: 'Запустили соцсеть «ВКонтакте»', year: 2006 },
+                note: '«ВКонтакте» появился в октябре 2006 года, а первый iPhone представили в январе 2007-го.'
+            },
+            {
+                a: { title: 'В кинотеатрах вышел первый «Шрек»', year: 2001 },
+                b: { title: 'Вышел первый фильм о Гарри Поттере', year: 2001 },
+                earlier: 'a',
+                note: 'Оба вышли в 2001 году, но «Шрек» стартовал в мае, а «Гарри Поттер и философский камень» — в ноябре.'
+            },
+            {
+                a: { title: 'Вышла игра Minecraft (первая публичная версия)', year: 2009 },
+                b: { title: 'Вышла игра GTA V', year: 2013 },
+                note: 'Первая версия Minecraft появилась в мае 2009 года, а GTA V вышла в сентябре 2013-го.'
+            },
+            {
+                a: { title: 'Появился YouTube', year: 2005 },
+                b: { title: 'Появился мессенджер Telegram', year: 2013 },
+                note: 'YouTube запустили в феврале 2005 года — на 8 лет раньше Telegram.'
+            },
+            {
+                a: { title: 'В России впервые провели эксперимент по ЕГЭ', year: 2001 },
+                b: { title: 'Сборная России по футболу взяла бронзу на Евро', year: 2008 },
+                note: 'Эксперимент с ЕГЭ начался ещё в 2001 году (обязательным стал в 2009-м), а Евро прошёл в 2008-м.'
+            },
+            {
+                a: { title: 'Запустили ChatGPT для всех пользователей', year: 2022 },
+                b: { title: 'Вышел первый сезон сериала «Игра в кальмара»', year: 2021 },
+                note: '«Игра в кальмара» вышла в сентябре 2021 года, а ChatGPT открыли в ноябре 2022-го.'
+            },
+            {
+                a: { title: 'Открылся первый Макдоналдс в Москве (на Пушкинской)', year: 1990 },
+                b: { title: 'Вышел фильм «Титаник» Джеймса Кэмерона', year: 1997 },
+                note: 'Первый ресторан на Пушкинской открылся в январе 1990 года, а «Титаник» вышел в 1997-м.'
+            },
+            {
+                a: { title: 'Человек впервые ступил на Луну', year: 1969 },
+                b: { title: 'Построена Эйфелева башня в Париже', year: 1889 },
+                note: 'Эйфелеву башню открыли в 1889 году — за 80 лет до высадки на Луну.'
+            },
+            {
+                a: { title: 'В России прошли зимние Олимпийские игры в Сочи', year: 2014 },
+                b: { title: 'В России прошёл Чемпионат мира по футболу', year: 2018 },
+                note: 'Олимпиада в Сочи состоялась в феврале 2014 года, ЧМ по футболу — летом 2018-го.'
+            },
+            {
+                a: { title: 'Изобрели первую компьютерную мышь', year: 1964 },
+                b: { title: 'Отправили первое в истории SMS-сообщение', year: 1992 },
+                note: 'Прототип компьютерной мыши Дуглас Энгельбарт собрал ещё в 1964 году, а первое SMS («Merry Christmas») отправили только в 1992-м.'
+            }
+        ];
+
+        // Раунд 4: «История России» (6 вопросов из курса 10–11 класса, XX век)
+        const historyQuestions = [
+            {
+                era: '1922 год • Образование СССР',
+                q: '30 декабря 1922 года (как раз накануне Нового года) на карте мира появилось новое государство — СССР. Как расшифровывается эта аббревиатура и кто стал его первым руководителем?',
+                a: 'Союз Советских Социалистических Республик; В. И. Ленин',
+                note: 'Изначально в состав СССР вошли 4 республики: РСФСР, Украинская ССР, Белорусская ССР и Закавказская СФСР.'
+            },
+            {
+                era: '1941–1945 • Великая Отечественная война',
+                q: 'Назовите советского полководца, которого в народе назвали «Маршалом Победы» — именно он принимал исторический Парад Победы на Красной площади 24 июня 1945 года на белом коне.',
+                a: 'Георгий Константинович Жуков',
+                note: 'Жуков стал четырежды Героем Советского Союза и руководил ключевыми операциями войны, включая битву за Москву и взятие Берлина.'
+            },
+            {
+                era: '1950–1960-е • Внутренняя политика',
+                q: 'Период правления Никиты Сергеевича Хрущёва (середина 1950-х — начало 1960-х годов) вошёл в историю под коротким «погодным» названием. Как называли эту эпоху?',
+                a: '«Оттепель»',
+                note: 'Название появилось после повести Ильи Эренбурга «Оттепель» (1954) и символизировало смягчение политического и культурного климата.'
+            },
+            {
+                era: '1961–1963 • Космос',
+                q: '12 апреля 1961 года Юрий Гагарин стал первым человеком в космосе. Какое легендарное короткое слово он произнёс при старте ракеты «Восток-1», и как звали первую женщину-космонавта?',
+                a: '«Поехали!» и Валентина Терешкова',
+                note: 'Валентина Терешкова (позывной «Чайка») совершила полёт 16 июня 1963 года — и до сих пор остаётся единственной женщиной, слетавшей в космос в одиночку.'
+            },
+            {
+                era: '1980 год • Спорт и культура',
+                q: 'Летом 1980 года в Москве прошли XXII летние Олимпийские игры. Какой известный талисман стал их главным символом и под трогательную песню улетел в небо на воздушных шарах в финале?',
+                a: 'Олимпийский Мишка',
+                note: 'Эскиз бурого медвежонка придумал детский иллюстратор Виктор Чижиков, а прощальную песню «До свидания, Москва» исполнили Лев Лещенко и Татьяна Анциферова.'
+            },
+            {
+                era: '1985–1991 • Поздний СССР',
+                q: 'Каким одним словом назвали масштабные реформы, которые в 1985 году начал последний руководитель СССР Михаил Сергеевич Горбачёв? Это слово даже вошло в другие языки мира без перевода.',
+                a: '«Перестройка»',
+                note: 'Вместе с «перестройкой» главными символами того времени стали слова «гласность» и «ускорение».'
+            }
+        ];
+
+        // Раунд 5: «Угадай мелодию» (10 популярных новогодних и культовых треков)
+        const melodyTracks = [
+            {
+                title: 'Jingle Bells',
+                artist: 'Главный новогодний и рождественский хит',
+                bpm: 138,
+                preset: 'bell',
+                notes: [
+                    ['E5', 1, 0], ['E5', 1, 1], ['E5', 2, 2],
+                    ['E5', 1, 4], ['E5', 1, 5], ['E5', 2, 6],
+                    ['E5', 1, 8], ['G5', 1, 9], ['C5', 1.5, 10], ['D5', 0.5, 11.5], ['E5', 3.5, 12],
+                    ['F5', 1, 16], ['F5', 1, 17], ['F5', 1.5, 18], ['F5', 0.5, 19.5],
+                    ['F5', 1, 20], ['E5', 1, 21], ['E5', 1, 22], ['E5', 0.5, 23], ['E5', 0.5, 23.5],
+                    ['E5', 1, 24], ['D5', 1, 25], ['D5', 1, 26], ['E5', 1, 27], ['D5', 2, 28], ['G5', 2, 30]
+                ],
+                bass: [
+                    ['C3', 4, 0], ['C3', 4, 4], ['C3', 4, 8], ['C3', 4, 12],
+                    ['F3', 4, 16], ['C3', 4, 20], ['D3', 4, 24], ['G3', 4, 28]
+                ]
+            },
+            {
+                title: 'В лесу родилась ёлочка',
+                artist: 'Классическая новогодняя песня',
+                bpm: 120,
+                preset: 'bell',
+                notes: [
+                    ['G4', 1, 0], ['E5', 1, 1], ['E5', 1, 2], ['D5', 1, 3],
+                    ['E5', 1, 4], ['C5', 1, 5], ['G4', 1, 6], ['G4', 1, 7],
+                    ['G4', 1, 8], ['E5', 1, 9], ['E5', 1, 10], ['F5', 1, 11],
+                    ['A5', 1, 12], ['G5', 3, 13],
+                    ['G5', 1, 16], ['A4', 1, 17], ['A4', 1, 18], ['F5', 1, 19],
+                    ['F5', 1, 20], ['E5', 1, 21], ['D5', 1, 22], ['C5', 1, 23],
+                    ['G4', 1, 24], ['E5', 1, 25], ['E5', 1, 26], ['D5', 1, 27],
+                    ['E5', 1, 28], ['C5', 3, 29]
+                ],
+                bass: [
+                    ['C3', 4, 0], ['C3', 4, 4], ['C3', 4, 8], ['G3', 4, 12],
+                    ['F3', 4, 16], ['C3', 4, 20], ['G3', 4, 24], ['C3', 4, 28]
+                ]
+            },
+            {
+                title: 'Маленькой ёлочке холодно зимой',
+                artist: 'Новогодняя классика (М. Красев)',
+                bpm: 126,
+                preset: 'celesta',
+                notes: [
+                    ['G4', 1, 0], ['E4', 1, 1], ['E4', 1, 2], ['G4', 1, 3],
+                    ['E4', 1, 4], ['E4', 1, 5], ['G4', 0.5, 6], ['F4', 0.5, 6.5], ['E4', 0.5, 7], ['D4', 0.5, 7.5],
+                    ['C4', 2, 8],
+                    ['A4', 1, 10], ['C5', 1, 11], ['A4', 1, 12], ['G4', 1, 13],
+                    ['E4', 1, 14], ['E4', 1, 15], ['G4', 0.5, 16], ['F4', 0.5, 16.5], ['E4', 0.5, 17], ['D4', 0.5, 17.5],
+                    ['C4', 2.5, 18]
+                ],
+                bass: [
+                    ['C3', 4, 0], ['C3', 2, 4], ['G3', 2, 6], ['C3', 2, 8],
+                    ['F3', 4, 10], ['C3', 2, 14], ['G3', 2, 16], ['C3', 3, 18]
+                ]
+            },
+            {
+                title: 'We Wish You a Merry Christmas',
+                artist: 'Традиционная рождественская мелодия',
+                bpm: 138,
+                preset: 'bell',
+                notes: [
+                    ['C4', 1, 0], ['F4', 1, 1], ['F4', 0.5, 2], ['G4', 0.5, 2.5], ['F4', 0.5, 3], ['E4', 0.5, 3.5],
+                    ['D4', 1, 4], ['D4', 1, 5], ['D4', 1, 6],
+                    ['G4', 1, 7], ['G4', 0.5, 8], ['A4', 0.5, 8.5], ['G4', 0.5, 9], ['F4', 0.5, 9.5],
+                    ['E4', 1, 10], ['C4', 1, 11], ['C4', 1, 12],
+                    ['A4', 1, 13], ['A4', 0.5, 14], ['Bb4', 0.5, 14.5], ['A4', 0.5, 15], ['G4', 0.5, 15.5],
+                    ['F4', 1, 16], ['D4', 1, 17], ['C4', 0.5, 18], ['C4', 0.5, 18.5],
+                    ['D4', 1, 19], ['G4', 1, 20], ['E4', 1, 21], ['F4', 3, 22]
+                ],
+                bass: [
+                    ['F3', 3, 1], ['D3', 3, 4], ['G3', 3, 7], ['C3', 3, 10],
+                    ['F3', 3, 13], ['Bb2', 3, 16], ['C3', 3, 19], ['F3', 3, 22]
+                ]
+            },
+            {
+                title: 'Last Christmas',
+                artist: 'Wham!',
+                bpm: 112,
+                preset: 'retro',
+                notes: [
+                    ['A4', 1.5, 0], ['A4', 0.5, 1.5], ['G4', 1, 2], ['D4', 1, 3],
+                    ['A4', 0.5, 4], ['A4', 0.5, 4.5], ['B4', 1, 5], ['G4', 2, 6],
+                    ['E4', 0.5, 8.5], ['E4', 0.5, 9], ['B4', 0.5, 9.5], ['B4', 0.5, 10], ['C5', 0.5, 10.5], ['B4', 0.5, 11], ['A4', 2, 11.5],
+                    ['G4', 0.5, 14], ['A4', 0.5, 14.5], ['B4', 1, 15], ['A4', 1, 16], ['G4', 1, 17], ['F#4', 2, 18]
+                ],
+                bass: [
+                    ['D3', 4, 0], ['B2', 4, 4], ['E3', 4, 8], ['A2', 4, 12], ['D3', 4, 16]
+                ]
+            },
+            {
+                title: 'Танец Феи Драже («Щелкунчик»)',
+                artist: 'Пётр Ильич Чайковский',
+                bpm: 108,
+                preset: 'celesta',
+                notes: [
+                    ['G5', 0.5, 0], ['E5', 0.5, 0.5], ['G5', 1, 1], ['F#5', 1, 2],
+                    ['D#5', 1, 3], ['E5', 1, 4],
+                    ['D5', 0.5, 5], ['D5', 0.5, 5.5], ['D5', 1, 6],
+                    ['C#5', 0.5, 7], ['C#5', 0.5, 7.5], ['C#5', 1, 8],
+                    ['C5', 0.5, 9], ['C5', 0.5, 9.5], ['C5', 1, 10],
+                    ['B4', 0.5, 11], ['E5', 0.5, 11.5], ['C5', 0.5, 12], ['E5', 0.5, 12.5], ['B4', 2, 13]
+                ],
+                bass: [
+                    ['E3', 2, 0], ['B2', 2, 2], ['E3', 2, 4], ['G3', 2, 6],
+                    ['A3', 2, 8], ['C3', 2, 10], ['B2', 3, 12]
+                ]
+            },
+            {
+                title: 'Carol of the Bells (из фильма «Один дома»)',
+                artist: 'Щедрик / Джон Уильямс',
+                bpm: 156,
+                preset: 'bell',
+                notes: [
+                    ['B4', 1, 0], ['A4', 0.5, 1], ['B4', 0.5, 1.5], ['G4', 1, 2],
+                    ['B4', 1, 3], ['A4', 0.5, 4], ['B4', 0.5, 4.5], ['G4', 1, 5],
+                    ['B4', 1, 6], ['A4', 0.5, 7], ['B4', 0.5, 7.5], ['G4', 1, 8],
+                    ['B4', 1, 9], ['A4', 0.5, 10], ['B4', 0.5, 10.5], ['G4', 1, 11],
+                    ['D5', 1, 12], ['C5', 0.5, 13], ['D5', 0.5, 13.5], ['B4', 1, 14],
+                    ['D5', 1, 15], ['C5', 0.5, 16], ['D5', 0.5, 16.5], ['B4', 1, 17],
+                    ['G5', 1, 18], ['F#5', 0.5, 19], ['G5', 0.5, 19.5], ['E5', 1, 20],
+                    ['E5', 1, 21], ['D5', 0.5, 22], ['C5', 0.5, 22.5], ['B4', 1.5, 23]
+                ],
+                bass: [
+                    ['E3', 3, 0], ['E3', 3, 3], ['D3', 3, 6], ['C3', 3, 9],
+                    ['B2', 3, 12], ['G3', 3, 15], ['E3', 3, 18], ['B2', 3, 21]
+                ]
+            },
+            {
+                title: 'Главная тема «Гарри Поттера»',
+                artist: 'John Williams — Hedwig’s Theme',
+                bpm: 128,
+                preset: 'celesta',
+                notes: [
+                    ['B4', 1, 0], ['E5', 1.5, 1], ['G5', 0.5, 2.5], ['F#5', 1, 3],
+                    ['E5', 2, 4], ['B5', 1, 6], ['A5', 3, 7], ['F#5', 3, 10],
+                    ['E5', 1.5, 13], ['G5', 0.5, 14.5], ['F#5', 1, 15],
+                    ['D#5', 2, 16], ['F5', 1, 18], ['B4', 3.5, 19]
+                ],
+                bass: [
+                    ['E3', 3, 1], ['E3', 3, 4], ['A2', 3, 7], ['B2', 3, 10],
+                    ['E3', 3, 13], ['B2', 3, 16], ['E3', 3, 19]
+                ]
+            },
+            {
+                title: 'Пираты Карибского моря',
+                artist: 'Klaus Badelt & Hans Zimmer — He’s a Pirate',
+                bpm: 162,
+                preset: 'brass',
+                notes: [
+                    ['A3', 0.5, 0], ['C4', 0.5, 0.5], ['D4', 1, 1], ['D4', 1, 2],
+                    ['D4', 0.5, 3], ['E4', 0.5, 3.5], ['F4', 1, 4], ['F4', 1, 5],
+                    ['F4', 0.5, 6], ['G4', 0.5, 6.5], ['E4', 1, 7], ['E4', 1, 8],
+                    ['D4', 0.5, 9], ['C4', 0.5, 9.5], ['C4', 0.5, 10], ['D4', 2, 10.5],
+                    ['A3', 0.5, 13], ['C4', 0.5, 13.5], ['D4', 1, 14], ['D4', 1, 15],
+                    ['D4', 0.5, 16], ['F4', 0.5, 16.5], ['G4', 1, 17], ['G4', 1, 18],
+                    ['G4', 0.5, 19], ['A4', 0.5, 19.5], ['Bb4', 1, 20], ['Bb4', 1, 21],
+                    ['A4', 0.5, 22], ['G4', 0.5, 22.5], ['A4', 0.5, 23], ['D4', 2, 23.5]
+                ],
+                bass: [
+                    ['D2', 3, 1], ['Bb2', 3, 4], ['C3', 3, 7], ['D2', 3, 10],
+                    ['D2', 3, 14], ['G2', 3, 17], ['Bb2', 3, 20], ['D2', 3, 23]
+                ]
+            },
+            {
+                title: 'Crazy Frog — Axel F',
+                artist: 'Культовый электронный хит',
+                bpm: 132,
+                preset: 'lead',
+                notes: [
+                    ['F#4', 1, 0], ['A4', 0.75, 1], ['F#4', 0.5, 1.75], ['F#4', 0.25, 2.25], ['B4', 0.5, 2.5], ['F#4', 0.5, 3], ['E4', 0.5, 3.5],
+                    ['F#4', 1, 4], ['C#5', 0.75, 5], ['F#4', 0.5, 5.75], ['F#4', 0.25, 6.25], ['D5', 0.5, 6.5], ['C#5', 0.5, 7], ['A4', 0.5, 7.5],
+                    ['F#4', 0.5, 8], ['C#5', 0.5, 8.5], ['F#5', 0.5, 9], ['F#4', 0.25, 9.5], ['E4', 0.5, 9.75], ['E4', 0.25, 10.25], ['C#4', 0.5, 10.5], ['G#4', 0.5, 11], ['F#4', 2, 11.5]
+                ],
+                bass: [
+                    ['F#2', 2, 0], ['D2', 2, 2], ['F#2', 2, 4], ['D2', 2, 6],
+                    ['F#2', 2, 8], ['E2', 2, 10], ['F#2', 2, 12]
+                ]
+            }
+        ];
+
+        // Раунд 6: «Блиц-опрос» (10 быстрых вопросов)
+        const blitzQuestions = [
+            { q: 'Что станет с синим платком, если его опустить в Красное море?', a: 'Он станет мокрым' },
+            { q: 'Что нужно сделать, если увидел зелёного человечка?', a: 'Перейти дорогу (на светофоре)' },
+            { q: 'Как написать «сухая трава» четырьмя буквами?', a: 'Сено' },
+            { q: 'Что принадлежит тебе, но другие пользуются этим гораздо чаще?', a: 'Твоё имя' },
+            { q: 'Каким гребнем нельзя расчесаться?', a: 'Петушиным (или гребнем волны)' },
+            { q: 'Что можно приготовить, но нельзя съесть?', a: 'Уроки' },
+            { q: 'Что идёт из города в город, но при этом не движется?', a: 'Дорога' },
+            { q: 'У кого есть шляпа без головы и нога без сапога?', a: 'У гриба' },
+            { q: 'На какой вопрос человек никогда не сможет честно ответить «да»?', a: '«Ты спишь?»' },
+            { q: 'Сколько месяцев в году имеют 28 дней?', a: 'Все 12 месяцев' }
+        ];
+
+        // Раунд 7: «Премия класса» (8 номинаций)
+        const classAwards = [
+            {
+                emoji: '⏰',
+                title: '«Пришёл ровно со звонком»',
+                desc: 'Человек, который идеально рассчитывает время и появляется в кабинете за секунду до начала урока.'
+            },
+            {
+                emoji: '📚',
+                title: '«Главная палочка-выручалочка»',
+                desc: 'Тот, у кого всегда есть с собой запасная ручка, штрих, зарядка и конспект прошлого урока.'
+            },
+            {
+                emoji: '😎',
+                title: '«Железное спокойствие»',
+                desc: 'Даже за 5 минут до сложной контрольной этот человек сохраняет полное самообладание.'
+            },
+            {
+                emoji: '😂',
+                title: '«Главный по атмосфере»',
+                desc: 'Человек, чьи комментарии на переменах и уроках поднимают настроение всему классу.'
+            },
+            {
+                emoji: '🧠',
+                title: '«Энциклопедия класса»',
+                desc: 'К кому первому оборачивается полкласса, когда звучит сложный вопрос от учителя.'
+            },
+            {
+                emoji: '⚡',
+                title: '«Мастер последнего вечера»',
+                desc: 'Способен сделать презентацию, выучить стих и подготовить проект за одну ночь — и всё равно сдать отлично.'
+            },
+            {
+                emoji: '💬',
+                title: '«Голос чата класса»',
+                desc: 'Человек, который знает все новости школы, расписание замен и всегда отвечает в беседе первым.'
+            },
+            {
+                emoji: '🌟',
+                title: '«Будущий миллионер»',
+                desc: 'Тот, о чьих успехах мы с наибольшей вероятностью услышим через 10 лет на встрече выпускников.'
+            }
+        ];
+
+        // ==================== СЛУЖЕБНЫЕ ПЕРЕМЕННЫЕ ТАЙМЕРОВ И ЗВУКА ====================
+        let betTimerInterval = null;
+        let betTimeLeft = 60;
+        let betTimerRunning = false;
+
+        let modalTimerInterval = null;
+        let modalTimeLeft = 60;
+        let modalTimerRunning = false;
+        let activeJeopardyCell = null; // { catIdx, qIdx, key, points, revealed }
+
+        let historyTimerInterval = null;
+        let historyTimeLeft = 60;
+        let historyTimerRunning = false;
+
+        let blitzTimerInterval = null;
+        let blitzTimeLeft = 15;
+        let blitzTimerRunning = false;
+
+        let countdown321Timer = null;
+
+        let isMelodyPlaying = false;
+        let melodyTimers = [];
+        let melodyLeadSynth = null;
+        let melodyBassSynth = null;
+        let melodyFilter = null;
+        let melodyProgressRaf = null;
+
+        let uiSynth = null;
+        let scoreToastTimer = null;
+
+        // Безопасное экранирование HTML
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // ==================== ЗВУКОВЫЕ ЭФФЕКТЫ (TONE.JS) ====================
+        function playSound(type) {
+            if (!state.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start().catch(() => {});
+                }
+                if (!uiSynth) {
+                    uiSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.25 }
+                    }).toDestination();
+                    uiSynth.volume.value = -10;
+                }
+
+                const now = Tone.now();
+                if (type === 'click') {
+                    uiSynth.triggerAttackRelease('C5', '32n', now);
+                } else if (type === 'tick') {
+                    uiSynth.triggerAttackRelease('A4', '32n', now);
+                } else if (type === 'buzz') {
+                    uiSynth.triggerAttackRelease(['C3', 'F#3'], '4n', now);
+                } else if (type === 'reveal') {
+                    uiSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                } else if (type === 'points') {
+                    uiSynth.triggerAttackRelease('E5', '16n', now);
+                    uiSynth.triggerAttackRelease('G5', '16n', now + 0.08);
+                    uiSynth.triggerAttackRelease('C6', '8n', now + 0.16);
+                } else if (type === 'fanfare') {
+                    uiSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateControlButtons();
+            if (state.soundEnabled) playSound('click');
+        }
+
+        function toggleSnow() {
+            state.snowEnabled = !state.snowEnabled;
+            saveState();
+            updateControlButtons();
+            playSound('click');
+        }
+
+        function toggleFullscreen() {
+            playSound('click');
+            try {
+                if (!document.fullscreenElement) {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function updateControlButtons() {
+            const soundBtn = document.getElementById('sound-toggle-btn');
+            const snowBtn = document.getElementById('snow-toggle-btn');
+            if (soundBtn) {
+                soundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+                soundBtn.classList.toggle('opacity-50', !state.soundEnabled);
+            }
+            if (snowBtn) {
+                snowBtn.classList.toggle('opacity-50', !state.snowEnabled);
+            }
+        }
+
+        // ==================== СОХРАНЕНИЕ ПРОГРЕССА ====================
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function normalizeAwardMap(obj) {
+            const clean = {};
+            if (!obj || typeof obj !== 'object') return clean;
+            for (const k of Object.keys(obj)) {
+                const val = obj[k];
+                if (Array.isArray(val)) {
+                    clean[k] = val.filter(id => typeof id === 'number');
+                } else if (typeof val === 'number') {
+                    clean[k] = [val];
+                } else {
+                    clean[k] = [];
+                }
+            }
+            return clean;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const defaults = createDefaultState();
+                state = Object.assign(defaults, parsed);
+                if (!Array.isArray(state.teams) || state.teams.length < 2) {
+                    state.teams = JSON.parse(JSON.stringify(defaultTeams));
+                }
+                state.teams = state.teams.map((t, idx) => ({
+                    id: typeof t.id === 'number' ? t.id : idx + 1,
+                    name: typeof t.name === 'string' && t.name.trim() ? t.name : `Команда ${idx + 1}`,
+                    score: Number.isFinite(Number(t.score)) ? Number(t.score) : 0,
+                    color: t.color || TEAM_COLORS[idx % TEAM_COLORS.length]
+                }));
+                if (!Array.isArray(state.usedCells)) state.usedCells = [];
+                state.jeopardyAwarded = normalizeAwardMap(state.jeopardyAwarded);
+                state.betAwarded = normalizeAwardMap(state.betAwarded);
+                state.chronoAwarded = normalizeAwardMap(state.chronoAwarded);
+                state.historyAwarded = normalizeAwardMap(state.historyAwarded);
+                state.melodyAwarded = normalizeAwardMap(state.melodyAwarded);
+                state.blitzAwarded = normalizeAwardMap(state.blitzAwarded);
+                if (typeof state.currentStage !== 'number' || state.currentStage < 0 || state.currentStage > 8) {
+                    state.currentStage = 0;
+                }
+            } catch (e) {
+                state = createDefaultState();
+            }
+        }
+
+        function openResetModal() {
+            playSound('click');
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetGame() {
+            stopMelody();
+            clearInterval(betTimerInterval);
+            clearInterval(modalTimerInterval);
+            clearInterval(historyTimerInterval);
+            clearInterval(blitzTimerInterval);
+            clearTimeout(countdown321Timer);
+
+            const keepSound = state.soundEnabled;
+            const keepSnow = state.snowEnabled;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            state = createDefaultState();
+            state.soundEnabled = keepSound;
+            state.snowEnabled = keepSnow;
+            saveState();
+            closeResetModal();
+            renderTeams();
+            updateControlButtons();
+            goToStage(0);
+        }
+
+        // ==================== УПРАВЛЕНИЕ КОМАНДАМИ И СЧЁТОМ ====================
+        function showScoreToast(teamName, delta) {
+            const toast = document.getElementById('score-toast');
+            if (!toast) return;
+            const sign = delta > 0 ? '+' : '−';
+            const absVal = Math.abs(delta);
+            const badgeColor = delta > 0 ? 'text-emerald-300' : 'text-rose-300';
+            toast.innerHTML = `<span class="${badgeColor} font-mono">${sign}${absVal}</span><span class="text-muted">•</span><span>${escapeHtml(teamName)}</span>`;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(scoreToastTimer);
+            scoreToastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 1500);
+        }
+
+        function renderTeamsBar(flashTeamId = null) {
+            const bar = document.getElementById('teams-bar');
+            if (!bar) return;
+            bar.innerHTML = state.teams.map(t => `
+                <div id="score-pill-${t.id}" class="flex items-center gap-3 px-4 py-1.5 rounded-xl bg-surface/90 border border-white/10 transition ${flashTeamId === t.id ? 'score-flash' : ''}">
+                    <span class="text-xs sm:text-sm font-bold ${t.color} truncate max-w-[170px]">${escapeHtml(t.name)}</span>
+                    <span class="text-base sm:text-lg font-black text-cream font-mono min-w-[36px] text-right">${t.score}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderTeams() {
+            renderTeamsBar();
+
+            const setupList = document.getElementById('setup-teams-list');
+            if (setupList) {
+                setupList.innerHTML = state.teams.map((t, idx) => `
+                    <div class="flex items-center gap-2 p-3 rounded-2xl bg-surfaceLight/75 border border-white/10">
+                        <span class="w-7 h-7 shrink-0 rounded-lg bg-surface flex items-center justify-center text-xs font-black ${t.color}">${idx + 1}</span>
+                        <input type="text" value="${escapeHtml(t.name)}" maxlength="24"
+                            oninput="renameTeam(${t.id}, this.value)"
+                            class="w-full bg-transparent text-cream font-bold text-sm focus:outline-none border-b border-transparent focus:border-gold/60 py-0.5" />
+                        ${state.teams.length > 2 ? `
+                            <button onclick="removeTeam(${t.id})" title="Удалить команду" class="w-7 h-7 shrink-0 rounded-lg hover:bg-crimson/30 text-muted hover:text-cream text-xs font-bold transition">✕</button>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+
+            const addBtn = document.getElementById('add-team-btn');
+            if (addBtn) {
+                addBtn.disabled = state.teams.length >= 6;
+                addBtn.classList.toggle('opacity-40', state.teams.length >= 6);
+            }
+        }
+
+        function addTeam() {
+            if (state.teams.length >= 6) return;
+            playSound('click');
+            const nextId = state.teams.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+            const color = TEAM_COLORS[state.teams.length % TEAM_COLORS.length];
+            state.teams.push({ id: nextId, name: `Команда ${state.teams.length + 1}`, score: 0, color });
+            saveState();
+            renderTeams();
+        }
+
+        function removeTeam(teamId) {
+            if (state.teams.length <= 2) return;
+            playSound('click');
+            state.teams = state.teams.filter(t => t.id !== teamId);
+            saveState();
+            renderTeams();
+        }
+
+        function renameTeam(teamId, newName) {
+            const team = state.teams.find(t => t.id === teamId);
+            if (!team) return;
+            team.name = newName.trim() || `Команда ${teamId}`;
+            saveState();
+            renderTeamsBar();
+        }
+
+        function addPoints(teamId, delta) {
+            const team = state.teams.find(t => t.id === teamId);
+            if (!team) return;
+            team.score = Math.max(0, team.score + delta);
+            if (delta > 0) playSound('points');
+            else playSound('click');
+            saveState();
+            renderTeamsBar(teamId);
+            showScoreToast(team.name, delta);
+            if (state.currentStage === 8) renderFinalLeaderboard();
+        }
+
+        // Общий рендер кнопок начисления очков после раскрытия ответа
+        function renderAwardButtons(containerId, awardedIds, pts, handlerName, key, extraHtml = '') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const list = Array.isArray(awardedIds) ? awardedIds : [];
+            const safeKey = typeof key === 'string' ? `'${key}'` : key;
+            container.innerHTML = state.teams.map(t => {
+                const isAwarded = list.includes(t.id);
+                return `
+                    <button type="button" onclick="${handlerName}(${safeKey}, ${t.id})"
+                        title="${isAwarded ? 'Нажмите ещё раз, чтобы отменить начисление' : 'Начислить баллы этой команде'}"
+                        class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition border flex items-center gap-1.5
+                        ${isAwarded
+                            ? 'bg-pine border-emerald-400/70 text-cream shadow-md shadow-pine/30 hover:bg-pine/80'
+                            : 'bg-surfaceLight hover:bg-pine/80 border-white/15 hover:border-pine text-cream'}">
+                        <span>${isAwarded ? '✓ +' : '+'}${pts}</span>
+                        <span>${escapeHtml(t.name)}</span>
+                    </button>
+                `;
+            }).join('') + extraHtml;
+        }
+
+        // ==================== НАВИГАЦИЯ ПО ЭТАПАМ ====================
+        function goToStage(stageNum, silent = false) {
+            if (!silent) playSound('click');
+            clearInterval(betTimerInterval);
+            clearInterval(modalTimerInterval);
+            clearInterval(historyTimerInterval);
+            clearInterval(blitzTimerInterval);
+            clearTimeout(countdown321Timer);
+            stopMelody();
+            document.getElementById('jeopardy-modal').classList.add('hidden');
+
+            state.currentStage = stageNum;
+            saveState();
+
+            document.querySelectorAll('.stage-section').forEach(el => el.classList.add('hidden'));
+            const activeEl = document.getElementById(`stage-${stageNum}`);
+            if (activeEl) activeEl.classList.remove('hidden');
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                const s = Number(btn.dataset.stage);
+                if (s === stageNum) {
+                    btn.classList.add('bg-gold', 'text-canvas');
+                    btn.classList.remove('text-muted', 'hover:text-cream');
+                } else {
+                    btn.classList.remove('bg-gold', 'text-canvas');
+                    btn.classList.add('text-muted', 'hover:text-cream');
+                }
+            });
+
+            if (stageNum === 0) renderTeams();
+            if (stageNum === 1) renderBetQuestion();
+            if (stageNum === 2) renderJeopardyBoard();
+            if (stageNum === 3) renderChrono();
+            if (stageNum === 4) renderHistory();
+            if (stageNum === 5) renderMelody();
+            if (stageNum === 6) renderBlitz();
+            if (stageNum === 7) renderAward();
+            if (stageNum === 8) {
+                renderFinalLeaderboard();
+                if (!silent) {
+                    playSound('fanfare');
+                    launchConfetti();
+                }
+            }
+        }
+
+        // ==================== РАУНД 1: БЛИЖЕ К ИСТИНЕ ====================
+        function renderBetQuestion() {
+            resetBetTimer(true);
+            const idx = Math.min(state.currentBetIdx, betQuestions.length - 1);
+            state.currentBetIdx = idx;
+            const item = betQuestions[idx];
+
+            document.getElementById('bet-counter').textContent = `${idx + 1} / ${betQuestions.length}`;
+            document.getElementById('bet-question-text').textContent = item.q;
+            document.getElementById('bet-answer-box').classList.add('hidden');
+            document.getElementById('bet-reveal-btn').classList.remove('hidden');
+
+            const nextBtn = document.getElementById('bet-next-btn');
+            nextBtn.textContent = idx === betQuestions.length - 1 ? 'Раунд 2 →' : 'Дальше →';
+        }
+
+        function updateBetTimerUI() {
+            const display = document.getElementById('bet-timer-display');
+            const btn = document.getElementById('bet-timer-btn');
+            display.textContent = formatTime(betTimeLeft);
+            if (betTimeLeft <= 10 && betTimeLeft > 0) {
+                display.classList.remove('text-gold');
+                display.classList.add('text-crimson');
+            } else {
+                display.classList.remove('text-crimson');
+                display.classList.add('text-gold');
+            }
+            if (betTimerRunning) btn.textContent = '⏸ Стоп';
+            else if (betTimeLeft < 60 && betTimeLeft > 0) btn.textContent = '▶ Продолжить';
+            else btn.textContent = '▶ Старт (1 мин)';
+        }
+
+        function toggleBetTimer() {
+            playSound('click');
+            if (betTimerRunning) {
+                clearInterval(betTimerInterval);
+                betTimerRunning = false;
+                updateBetTimerUI();
+                return;
+            }
+            if (betTimeLeft <= 0) betTimeLeft = 60;
+            betTimerRunning = true;
+            updateBetTimerUI();
+
+            betTimerInterval = setInterval(() => {
+                betTimeLeft--;
+                updateBetTimerUI();
+                if (betTimeLeft <= 5 && betTimeLeft > 0) playSound('tick');
+                if (betTimeLeft <= 0) {
+                    clearInterval(betTimerInterval);
+                    betTimerRunning = false;
+                    updateBetTimerUI();
+                    playSound('buzz');
+                }
+            }, 1000);
+        }
+
+        function resetBetTimer(silent = false) {
+            clearInterval(betTimerInterval);
+            betTimerRunning = false;
+            betTimeLeft = 60;
+            if (!silent) playSound('click');
+            updateBetTimerUI();
+        }
+
+        function renderBetAwardButtons(idx) {
+            const awarded = state.betAwarded[idx] || [];
+            renderAwardButtons('bet-award-buttons', awarded, 300, 'awardBetTeam', idx);
+        }
+
+        function revealBetAnswer() {
+            clearInterval(betTimerInterval);
+            betTimerRunning = false;
+            updateBetTimerUI();
+            playSound('reveal');
+
+            const idx = state.currentBetIdx;
+            const item = betQuestions[idx];
+            document.getElementById('bet-answer-value').textContent = item.a;
+            document.getElementById('bet-answer-note').textContent = item.note;
+            document.getElementById('bet-answer-box').classList.remove('hidden');
+            document.getElementById('bet-reveal-btn').classList.add('hidden');
+            renderBetAwardButtons(idx);
+        }
+
+        function awardBetTeam(qIdx, teamId) {
+            if (!Array.isArray(state.betAwarded[qIdx])) state.betAwarded[qIdx] = [];
+            const pos = state.betAwarded[qIdx].indexOf(teamId);
+            if (pos === -1) {
+                state.betAwarded[qIdx].push(teamId);
+                addPoints(teamId, 300);
+            } else {
+                state.betAwarded[qIdx].splice(pos, 1);
+                addPoints(teamId, -300);
+            }
+            renderBetAwardButtons(qIdx);
+        }
+
+        function nextBet() {
+            if (state.currentBetIdx < betQuestions.length - 1) {
+                playSound('click');
+                state.currentBetIdx++;
+                saveState();
+                renderBetQuestion();
+            } else {
+                goToStage(2);
+            }
+        }
+
+        function prevBet() {
+            if (state.currentBetIdx > 0) {
+                playSound('click');
+                state.currentBetIdx--;
+                saveState();
+                renderBetQuestion();
+            }
+        }
+
+        // ==================== РАУНД 2: СВОЯ ИГРА ====================
+        function renderJeopardyBoard() {
+            const total = jeopardyData.reduce((sum, cat) => sum + cat.questions.length, 0);
+            document.getElementById('jeopardy-progress').textContent = `${state.usedCells.length} / ${total}`;
+
+            const board = document.getElementById('jeopardy-board');
+            board.innerHTML = jeopardyData.map((cat, catIdx) => `
+                <div class="grid grid-cols-5 gap-3 items-stretch">
+                    <div class="rounded-2xl bg-surface/90 border border-white/10 p-3 sm:p-4 flex items-center justify-center text-center">
+                        <span class="text-xs sm:text-base font-extrabold text-cream leading-tight">${escapeHtml(cat.category)}</span>
+                    </div>
+                    ${cat.questions.map((q, qIdx) => {
+                        const key = `${catIdx}-${qIdx}`;
+                        const used = state.usedCells.includes(key);
+                        return `
+                            <button onclick="openJeopardyQuestion(${catIdx}, ${qIdx})" ${used ? 'disabled' : ''}
+                                class="jeopardy-cell rounded-2xl bg-surfaceLight/85 border border-white/10 py-5 sm:py-6 flex items-center justify-center">
+                                <span class="text-xl sm:text-3xl font-black ${used ? 'text-muted/40 line-through' : 'text-gold'}">
+                                    ${q.points}
+                                </span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        function openJeopardyQuestion(catIdx, qIdx) {
+            const key = `${catIdx}-${qIdx}`;
+            if (state.usedCells.includes(key)) return;
+            playSound('click');
+
+            const cat = jeopardyData[catIdx];
+            const item = cat.questions[qIdx];
+            activeJeopardyCell = { catIdx, qIdx, key, points: item.points, revealed: false };
+
+            document.getElementById('modal-category').textContent = cat.category;
+            document.getElementById('modal-points').textContent = `${item.points} баллов`;
+            document.getElementById('modal-question').textContent = item.q;
+            document.getElementById('modal-answer-text').textContent = item.a;
+            document.getElementById('modal-award-label').textContent = `Кому начислить +${item.points} баллов?`;
+            document.getElementById('modal-answer-box').classList.add('hidden');
+            document.getElementById('modal-reveal-btn').classList.remove('hidden');
+
+            resetModalTimer(true);
+            document.getElementById('jeopardy-modal').classList.remove('hidden');
+        }
+
+        function updateModalTimerUI() {
+            const display = document.getElementById('modal-timer-display');
+            const btn = document.getElementById('modal-timer-btn');
+            display.textContent = formatTime(modalTimeLeft);
+            if (modalTimeLeft <= 10 && modalTimeLeft > 0) {
+                display.classList.remove('text-gold');
+                display.classList.add('text-crimson');
+            } else {
+                display.classList.remove('text-crimson');
+                display.classList.add('text-gold');
+            }
+            if (modalTimerRunning) btn.textContent = '⏸ Стоп';
+            else if (modalTimeLeft < 60 && modalTimeLeft > 0) btn.textContent = '▶ Продолжить';
+            else btn.textContent = '▶ Старт (1 мин)';
+        }
+
+        function toggleModalTimer() {
+            playSound('click');
+            if (modalTimerRunning) {
+                clearInterval(modalTimerInterval);
+                modalTimerRunning = false;
+                updateModalTimerUI();
+                return;
+            }
+            if (modalTimeLeft <= 0) modalTimeLeft = 60;
+            modalTimerRunning = true;
+            updateModalTimerUI();
+
+            modalTimerInterval = setInterval(() => {
+                modalTimeLeft--;
+                updateModalTimerUI();
+                if (modalTimeLeft <= 5 && modalTimeLeft > 0) playSound('tick');
+                if (modalTimeLeft <= 0) {
+                    clearInterval(modalTimerInterval);
+                    modalTimerRunning = false;
+                    updateModalTimerUI();
+                    playSound('buzz');
+                }
+            }, 1000);
+        }
+
+        function resetModalTimer(silent = false) {
+            clearInterval(modalTimerInterval);
+            modalTimerRunning = false;
+            modalTimeLeft = 60;
+            if (!silent) playSound('click');
+            updateModalTimerUI();
+        }
+
+        function renderModalAwardButtons() {
+            if (!activeJeopardyCell) return;
+            const awarded = state.jeopardyAwarded[activeJeopardyCell.key] || [];
+            const nobodyBtn = `
+                <button type="button" onclick="closeJeopardyModal(true)"
+                    class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition border bg-surface/80 hover:bg-crimson/25 border-white/10 hover:border-crimson/50 text-muted hover:text-cream">
+                    Никто не ответил
+                </button>
+            `;
+            renderAwardButtons('modal-award-buttons', awarded, activeJeopardyCell.points, 'awardJeopardyTeam', activeJeopardyCell.key, nobodyBtn);
+        }
+
+        function revealModalAnswer() {
+            if (!activeJeopardyCell) return;
+            clearInterval(modalTimerInterval);
+            modalTimerRunning = false;
+            updateModalTimerUI();
+            playSound('reveal');
+
+            activeJeopardyCell.revealed = true;
+            if (!state.usedCells.includes(activeJeopardyCell.key)) {
+                state.usedCells.push(activeJeopardyCell.key);
+                saveState();
+                renderJeopardyBoard();
+            }
+
+            document.getElementById('modal-answer-box').classList.remove('hidden');
+            document.getElementById('modal-reveal-btn').classList.add('hidden');
+            renderModalAwardButtons();
+        }
+
+        function awardJeopardyTeam(cellKey, teamId) {
+            if (!activeJeopardyCell) return;
+            const pts = activeJeopardyCell.points;
+            if (!Array.isArray(state.jeopardyAwarded[cellKey])) state.jeopardyAwarded[cellKey] = [];
+            const pos = state.jeopardyAwarded[cellKey].indexOf(teamId);
+            if (pos === -1) {
+                state.jeopardyAwarded[cellKey].push(teamId);
+                addPoints(teamId, pts);
+            } else {
+                state.jeopardyAwarded[cellKey].splice(pos, 1);
+                addPoints(teamId, -pts);
+            }
+            renderModalAwardButtons();
+        }
+
+        function closeJeopardyModal(markAsUsed = false) {
+            clearInterval(modalTimerInterval);
+            modalTimerRunning = false;
+            if (activeJeopardyCell && (markAsUsed || activeJeopardyCell.revealed)) {
+                if (!state.usedCells.includes(activeJeopardyCell.key)) {
+                    state.usedCells.push(activeJeopardyCell.key);
+                    saveState();
+                }
+            }
+            activeJeopardyCell = null;
+            document.getElementById('jeopardy-modal').classList.add('hidden');
+            renderJeopardyBoard();
+        }
+
+        // ==================== РАУНД 3: ЧТО БЫЛО РАНЬШЕ? ====================
+        function renderChrono() {
+            const idx = Math.min(state.currentChronoIdx, chronoPairs.length - 1);
+            state.currentChronoIdx = idx;
+            const pair = chronoPairs[idx];
+
+            document.getElementById('chrono-counter').textContent = `${idx + 1} / ${chronoPairs.length}`;
+            document.getElementById('chrono-title-a').textContent = pair.a.title;
+            document.getElementById('chrono-title-b').textContent = pair.b.title;
+
+            const cardA = document.getElementById('chrono-card-a');
+            const cardB = document.getElementById('chrono-card-b');
+            cardA.className = 'rounded-2xl p-6 sm:p-8 bg-surfaceLight/80 border-2 border-white/10 flex flex-col justify-between min-h-[190px] transition-all';
+            cardB.className = 'rounded-2xl p-6 sm:p-8 bg-surfaceLight/80 border-2 border-white/10 flex flex-col justify-between min-h-[190px] transition-all';
+
+            document.getElementById('chrono-year-a').classList.add('hidden');
+            document.getElementById('chrono-year-b').classList.add('hidden');
+            document.getElementById('chrono-badge-a').classList.add('hidden');
+            document.getElementById('chrono-badge-b').classList.add('hidden');
+            document.getElementById('chrono-answer-box').classList.add('hidden');
+            document.getElementById('chrono-reveal-btn').classList.remove('hidden');
+
+            const nextBtn = document.getElementById('chrono-next-btn');
+            nextBtn.textContent = idx === chronoPairs.length - 1 ? 'Раунд 4 →' : 'Дальше →';
+        }
+
+        function renderChronoAwardButtons(idx) {
+            const awarded = state.chronoAwarded[idx] || [];
+            renderAwardButtons('chrono-award-buttons', awarded, 200, 'awardChronoTeam', idx);
+        }
+
+        function revealChronoAnswer() {
+            playSound('reveal');
+            const idx = state.currentChronoIdx;
+            const pair = chronoPairs[idx];
+            const earlierKey = pair.earlier || (pair.a.year <= pair.b.year ? 'a' : 'b');
+
+            const yearA = document.getElementById('chrono-year-a');
+            const yearB = document.getElementById('chrono-year-b');
+            yearA.textContent = `${pair.a.year} год`;
+            yearB.textContent = `${pair.b.year} год`;
+            yearA.classList.remove('hidden');
+            yearB.classList.remove('hidden');
+
+            const cardA = document.getElementById('chrono-card-a');
+            const cardB = document.getElementById('chrono-card-b');
+
+            if (earlierKey === 'a') {
+                cardA.classList.remove('border-white/10', 'bg-surfaceLight/80');
+                cardA.classList.add('border-pine', 'bg-pine/20');
+                document.getElementById('chrono-badge-a').classList.remove('hidden');
+            } else {
+                cardB.classList.remove('border-white/10', 'bg-surfaceLight/80');
+                cardB.classList.add('border-pine', 'bg-pine/20');
+                document.getElementById('chrono-badge-b').classList.remove('hidden');
+            }
+
+            document.getElementById('chrono-answer-note').textContent = pair.note;
+            document.getElementById('chrono-answer-box').classList.remove('hidden');
+            document.getElementById('chrono-reveal-btn').classList.add('hidden');
+            renderChronoAwardButtons(idx);
+        }
+
+        function awardChronoTeam(cIdx, teamId) {
+            if (!Array.isArray(state.chronoAwarded[cIdx])) state.chronoAwarded[cIdx] = [];
+            const pos = state.chronoAwarded[cIdx].indexOf(teamId);
+            if (pos === -1) {
+                state.chronoAwarded[cIdx].push(teamId);
+                addPoints(teamId, 200);
+            } else {
+                state.chronoAwarded[cIdx].splice(pos, 1);
+                addPoints(teamId, -200);
+            }
+            renderChronoAwardButtons(cIdx);
+        }
+
+        function nextChrono() {
+            if (state.currentChronoIdx < chronoPairs.length - 1) {
+                playSound('click');
+                state.currentChronoIdx++;
+                saveState();
+                renderChrono();
+            } else {
+                goToStage(4);
+            }
+        }
+
+        function prevChrono() {
+            if (state.currentChronoIdx > 0) {
+                playSound('click');
+                state.currentChronoIdx--;
+                saveState();
+                renderChrono();
+            }
+        }
+
+        // ==================== РАУНД 4: ИСТОРИЯ РОССИИ ====================
+        function renderHistory() {
+            resetHistoryTimer(true);
+            const idx = Math.min(state.currentHistoryIdx, historyQuestions.length - 1);
+            state.currentHistoryIdx = idx;
+            const item = historyQuestions[idx];
+
+            document.getElementById('history-counter').textContent = `${idx + 1} / ${historyQuestions.length}`;
+            document.getElementById('history-era-badge').textContent = item.era;
+            document.getElementById('history-question-text').textContent = item.q;
+            document.getElementById('history-answer-box').classList.add('hidden');
+            document.getElementById('history-reveal-btn').classList.remove('hidden');
+
+            const nextBtn = document.getElementById('history-next-btn');
+            nextBtn.textContent = idx === historyQuestions.length - 1 ? 'Мелодия →' : 'Дальше →';
+        }
+
+        function updateHistoryTimerUI() {
+            const display = document.getElementById('history-timer-display');
+            const btn = document.getElementById('history-timer-btn');
+            display.textContent = formatTime(historyTimeLeft);
+            if (historyTimeLeft <= 10 && historyTimeLeft > 0) {
+                display.classList.remove('text-gold');
+                display.classList.add('text-crimson');
+            } else {
+                display.classList.remove('text-crimson');
+                display.classList.add('text-gold');
+            }
+            if (historyTimerRunning) btn.textContent = '⏸ Стоп';
+            else if (historyTimeLeft < 60 && historyTimeLeft > 0) btn.textContent = '▶ Продолжить';
+            else btn.textContent = '▶ Старт (1 мин)';
+        }
+
+        function toggleHistoryTimer() {
+            playSound('click');
+            if (historyTimerRunning) {
+                clearInterval(historyTimerInterval);
+                historyTimerRunning = false;
+                updateHistoryTimerUI();
+                return;
+            }
+            if (historyTimeLeft <= 0) historyTimeLeft = 60;
+            historyTimerRunning = true;
+            updateHistoryTimerUI();
+
+            historyTimerInterval = setInterval(() => {
+                historyTimeLeft--;
+                updateHistoryTimerUI();
+                if (historyTimeLeft <= 5 && historyTimeLeft > 0) playSound('tick');
+                if (historyTimeLeft <= 0) {
+                    clearInterval(historyTimerInterval);
+                    historyTimerRunning = false;
+                    updateHistoryTimerUI();
+                    playSound('buzz');
+                }
+            }, 1000);
+        }
+
+        function resetHistoryTimer(silent = false) {
+            clearInterval(historyTimerInterval);
+            historyTimerRunning = false;
+            historyTimeLeft = 60;
+            if (!silent) playSound('click');
+            updateHistoryTimerUI();
+        }
+
+        function renderHistoryAwardButtons(idx) {
+            const awarded = state.historyAwarded[idx] || [];
+            renderAwardButtons('history-award-buttons', awarded, 200, 'awardHistoryTeam', idx);
+        }
+
+        function revealHistoryAnswer() {
+            clearInterval(historyTimerInterval);
+            historyTimerRunning = false;
+            updateHistoryTimerUI();
+            playSound('reveal');
+
+            const idx = state.currentHistoryIdx;
+            const item = historyQuestions[idx];
+            document.getElementById('history-answer-value').textContent = item.a;
+            document.getElementById('history-answer-note').textContent = item.note;
+            document.getElementById('history-answer-box').classList.remove('hidden');
+            document.getElementById('history-reveal-btn').classList.add('hidden');
+            renderHistoryAwardButtons(idx);
+        }
+
+        function awardHistoryTeam(hIdx, teamId) {
+            if (!Array.isArray(state.historyAwarded[hIdx])) state.historyAwarded[hIdx] = [];
+            const pos = state.historyAwarded[hIdx].indexOf(teamId);
+            if (pos === -1) {
+                state.historyAwarded[hIdx].push(teamId);
+                addPoints(teamId, 200);
+            } else {
+                state.historyAwarded[hIdx].splice(pos, 1);
+                addPoints(teamId, -200);
+            }
+            renderHistoryAwardButtons(hIdx);
+        }
+
+        function nextHistory() {
+            if (state.currentHistoryIdx < historyQuestions.length - 1) {
+                playSound('click');
+                state.currentHistoryIdx++;
+                saveState();
+                renderHistory();
+            } else {
+                goToStage(5);
+            }
+        }
+
+        function prevHistory() {
+            if (state.currentHistoryIdx > 0) {
+                playSound('click');
+                state.currentHistoryIdx--;
+                saveState();
+                renderHistory();
+            }
+        }
+
+        // ==================== РАУНД 5: УГАДАЙ МЕЛОДИЮ ====================
+        function renderMelody() {
+            stopMelody();
+            const idx = Math.min(state.currentMelodyIdx, melodyTracks.length - 1);
+            state.currentMelodyIdx = idx;
+
+            document.getElementById('melody-counter').textContent = `${idx + 1} / ${melodyTracks.length}`;
+            document.getElementById('melody-track-label').textContent = `Трек #${idx + 1}`;
+            document.getElementById('melody-answer-box').classList.add('hidden');
+            document.getElementById('melody-reveal-btn').classList.remove('hidden');
+            document.getElementById('melody-progress').style.width = '0%';
+
+            const nextBtn = document.getElementById('melody-next-btn');
+            nextBtn.textContent = idx === melodyTracks.length - 1 ? 'Блиц →' : 'Дальше →';
+        }
+
+        function createMelodySynths(preset) {
+            let leadOpts = {
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.01, decay: 0.25, sustain: 0.2, release: 0.45 }
+            };
+            let bassOpts = {
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.02, decay: 0.3, sustain: 0.4, release: 0.4 }
+            };
+
+            if (preset === 'bell' || preset === 'celesta') {
+                leadOpts = {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.35, sustain: 0.1, release: 0.85 }
+                };
+            } else if (preset === 'lead' || preset === 'retro') {
+                leadOpts = {
+                    oscillator: { type: 'sawtooth' },
+                    envelope: { attack: 0.015, decay: 0.25, sustain: 0.35, release: 0.35 }
+                };
+            } else if (preset === 'brass') {
+                leadOpts = {
+                    oscillator: { type: 'sawtooth' },
+                    envelope: { attack: 0.03, decay: 0.2, sustain: 0.6, release: 0.25 }
+                };
+            }
+
+            const filter = new Tone.Filter(2400, 'lowpass').toDestination();
+            const lead = new Tone.PolySynth(Tone.Synth, leadOpts).connect(filter);
+            lead.volume.value = (preset === 'bell' || preset === 'celesta') ? -5 : -10;
+
+            const bass = new Tone.PolySynth(Tone.Synth, bassOpts).connect(filter);
+            bass.volume.value = -14;
+
+            return { lead, bass, filter };
+        }
+
+        function stopMelody() {
+            isMelodyPlaying = false;
+            melodyTimers.forEach(t => clearTimeout(t));
+            melodyTimers = [];
+            if (melodyProgressRaf) {
+                cancelAnimationFrame(melodyProgressRaf);
+                melodyProgressRaf = null;
+            }
+            try {
+                if (melodyLeadSynth) {
+                    melodyLeadSynth.releaseAll();
+                    melodyLeadSynth.dispose();
+                    melodyLeadSynth = null;
+                }
+                if (melodyBassSynth) {
+                    melodyBassSynth.releaseAll();
+                    melodyBassSynth.dispose();
+                    melodyBassSynth = null;
+                }
+                if (melodyFilter) {
+                    melodyFilter.dispose();
+                    melodyFilter = null;
+                }
+            } catch (e) {}
+
+            const btn = document.getElementById('melody-play-btn');
+            const vis = document.getElementById('melody-visualizer');
+            if (btn) btn.textContent = '▶ Включить мелодию';
+            if (vis) vis.classList.remove('eq-playing');
+        }
+
+        async function toggleMelodyPlay() {
+            if (isMelodyPlaying) {
+                stopMelody();
+                return;
+            }
+
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+
+                const track = melodyTracks[state.currentMelodyIdx];
+                const { lead, bass, filter } = createMelodySynths(track.preset);
+                melodyLeadSynth = lead;
+                melodyBassSynth = bass;
+                melodyFilter = filter;
+
+                const secPerBeat = 60 / track.bpm;
+                let maxEndSec = 0;
+
+                track.notes.forEach(([note, durBeats, startBeat]) => {
+                    const startMs = startBeat * secPerBeat * 1000;
+                    const durSec = Math.max(0.08, durBeats * secPerBeat * 0.92);
+                    const endSec = (startBeat + durBeats) * secPerBeat;
+                    if (endSec > maxEndSec) maxEndSec = endSec;
+
+                    const tid = setTimeout(() => {
+                        if (!isMelodyPlaying || !melodyLeadSynth) return;
+                        try {
+                            melodyLeadSynth.triggerAttackRelease(note, durSec);
+                        } catch (e) {}
+                    }, startMs);
+                    melodyTimers.push(tid);
+                });
+
+                if (track.bass) {
+                    track.bass.forEach(([note, durBeats, startBeat]) => {
+                        const startMs = startBeat * secPerBeat * 1000;
+                        const durSec = Math.max(0.1, durBeats * secPerBeat * 0.9);
+                        const tid = setTimeout(() => {
+                            if (!isMelodyPlaying || !melodyBassSynth) return;
+                            try {
+                                melodyBassSynth.triggerAttackRelease(note, durSec);
+                            } catch (e) {}
+                        }, startMs);
+                        melodyTimers.push(tid);
+                    });
+                }
+
+                isMelodyPlaying = true;
+                document.getElementById('melody-play-btn').textContent = '⏹ Стоп';
+                document.getElementById('melody-visualizer').classList.add('eq-playing');
+
+                const totalMs = (maxEndSec + 0.4) * 1000;
+                const startTime = performance.now();
+
+                function updateProgress() {
+                    if (!isMelodyPlaying) return;
+                    const elapsed = performance.now() - startTime;
+                    const pct = Math.min(100, (elapsed / totalMs) * 100);
+                    document.getElementById('melody-progress').style.width = `${pct}%`;
+                    if (pct < 100) {
+                        melodyProgressRaf = requestAnimationFrame(updateProgress);
+                    }
+                }
+                updateProgress();
+
+                const endTid = setTimeout(() => {
+                    stopMelody();
+                    document.getElementById('melody-progress').style.width = '100%';
+                }, totalMs);
+                melodyTimers.push(endTid);
+            } catch (e) {
+                stopMelody();
+            }
+        }
+
+        function renderMelodyAwardButtons(idx) {
+            const awarded = state.melodyAwarded[idx] || [];
+            renderAwardButtons('melody-award-buttons', awarded, 200, 'awardMelodyTeam', idx);
+        }
+
+        function revealMelodyAnswer() {
+            stopMelody();
+            playSound('reveal');
+            const idx = state.currentMelodyIdx;
+            const track = melodyTracks[idx];
+            document.getElementById('melody-answer-title').textContent = track.title;
+            document.getElementById('melody-answer-artist').textContent = track.artist;
+            document.getElementById('melody-answer-box').classList.remove('hidden');
+            document.getElementById('melody-reveal-btn').classList.add('hidden');
+            renderMelodyAwardButtons(idx);
+        }
+
+        function awardMelodyTeam(mIdx, teamId) {
+            if (!Array.isArray(state.melodyAwarded[mIdx])) state.melodyAwarded[mIdx] = [];
+            const pos = state.melodyAwarded[mIdx].indexOf(teamId);
+            if (pos === -1) {
+                state.melodyAwarded[mIdx].push(teamId);
+                addPoints(teamId, 200);
+            } else {
+                state.melodyAwarded[mIdx].splice(pos, 1);
+                addPoints(teamId, -200);
+            }
+            renderMelodyAwardButtons(mIdx);
+        }
+
+        function nextMelody() {
+            if (state.currentMelodyIdx < melodyTracks.length - 1) {
+                playSound('click');
+                state.currentMelodyIdx++;
+                saveState();
+                renderMelody();
+            } else {
+                goToStage(6);
+            }
+        }
+
+        function prevMelody() {
+            if (state.currentMelodyIdx > 0) {
+                playSound('click');
+                state.currentMelodyIdx--;
+                saveState();
+                renderMelody();
+            }
+        }
+
+        // ==================== РАУНД 6: БЛИЦ-ОПРОС ====================
+        function renderBlitz() {
+            resetBlitzTimer(true);
+            const idx = Math.min(state.currentBlitzIdx, blitzQuestions.length - 1);
+            state.currentBlitzIdx = idx;
+            const item = blitzQuestions[idx];
+
+            document.getElementById('blitz-counter').textContent = `${idx + 1} / ${blitzQuestions.length}`;
+            document.getElementById('blitz-question-text').textContent = item.q;
+            document.getElementById('blitz-answer-box').classList.add('hidden');
+            document.getElementById('blitz-reveal-btn').classList.remove('hidden');
+
+            const nextBtn = document.getElementById('blitz-next-btn');
+            nextBtn.textContent = idx === blitzQuestions.length - 1 ? 'Премия →' : 'Дальше →';
+        }
+
+        function updateBlitzTimerUI() {
+            const display = document.getElementById('blitz-timer-display');
+            const btn = document.getElementById('blitz-timer-btn');
+            display.textContent = formatTime(blitzTimeLeft);
+            if (blitzTimeLeft <= 5 && blitzTimeLeft > 0) {
+                display.classList.remove('text-gold');
+                display.classList.add('text-crimson');
+            } else {
+                display.classList.remove('text-crimson');
+                display.classList.add('text-gold');
+            }
+            if (blitzTimerRunning) btn.textContent = '⏸ Стоп';
+            else if (blitzTimeLeft < 15 && blitzTimeLeft > 0) btn.textContent = '▶ Продолжить';
+            else btn.textContent = '▶ Старт (15 сек)';
+        }
+
+        function toggleBlitzTimer() {
+            playSound('click');
+            if (blitzTimerRunning) {
+                clearInterval(blitzTimerInterval);
+                blitzTimerRunning = false;
+                updateBlitzTimerUI();
+                return;
+            }
+            if (blitzTimeLeft <= 0) blitzTimeLeft = 15;
+            blitzTimerRunning = true;
+            updateBlitzTimerUI();
+
+            blitzTimerInterval = setInterval(() => {
+                blitzTimeLeft--;
+                updateBlitzTimerUI();
+                if (blitzTimeLeft <= 5 && blitzTimeLeft > 0) playSound('tick');
+                if (blitzTimeLeft <= 0) {
+                    clearInterval(blitzTimerInterval);
+                    blitzTimerRunning = false;
+                    updateBlitzTimerUI();
+                    playSound('buzz');
+                }
+            }, 1000);
+        }
+
+        function resetBlitzTimer(silent = false) {
+            clearInterval(blitzTimerInterval);
+            blitzTimerRunning = false;
+            blitzTimeLeft = 15;
+            if (!silent) playSound('click');
+            updateBlitzTimerUI();
+        }
+
+        function renderBlitzAwardButtons(idx) {
+            const awarded = state.blitzAwarded[idx] || [];
+            renderAwardButtons('blitz-award-buttons', awarded, 100, 'awardBlitzTeam', idx);
+        }
+
+        function revealBlitzAnswer() {
+            clearInterval(blitzTimerInterval);
+            blitzTimerRunning = false;
+            updateBlitzTimerUI();
+            playSound('reveal');
+
+            const idx = state.currentBlitzIdx;
+            const item = blitzQuestions[idx];
+            document.getElementById('blitz-answer-value').textContent = item.a;
+            document.getElementById('blitz-answer-box').classList.remove('hidden');
+            document.getElementById('blitz-reveal-btn').classList.add('hidden');
+            renderBlitzAwardButtons(idx);
+        }
+
+        function awardBlitzTeam(bIdx, teamId) {
+            if (!Array.isArray(state.blitzAwarded[bIdx])) state.blitzAwarded[bIdx] = [];
+            const pos = state.blitzAwarded[bIdx].indexOf(teamId);
+            if (pos === -1) {
+                state.blitzAwarded[bIdx].push(teamId);
+                addPoints(teamId, 100);
+            } else {
+                state.blitzAwarded[bIdx].splice(pos, 1);
+                addPoints(teamId, -100);
+            }
+            renderBlitzAwardButtons(bIdx);
+        }
+
+        function nextBlitz() {
+            if (state.currentBlitzIdx < blitzQuestions.length - 1) {
+                playSound('click');
+                state.currentBlitzIdx++;
+                saveState();
+                renderBlitz();
+            } else {
+                goToStage(7);
+            }
+        }
+
+        function prevBlitz() {
+            if (state.currentBlitzIdx > 0) {
+                playSound('click');
+                state.currentBlitzIdx--;
+                saveState();
+                renderBlitz();
+            }
+        }
+
+        // ==================== РАУНД 7: ПРЕМИЯ КЛАССА ====================
+        function renderAward() {
+            clearTimeout(countdown321Timer);
+            const idx = Math.min(state.currentAwardIdx, classAwards.length - 1);
+            state.currentAwardIdx = idx;
+            const award = classAwards[idx];
+
+            document.getElementById('award-counter').textContent = `${idx + 1} / ${classAwards.length}`;
+            document.getElementById('award-emoji').textContent = award.emoji;
+            document.getElementById('award-title').textContent = award.title;
+            document.getElementById('award-desc').textContent = award.desc;
+
+            document.getElementById('countdown-321-btn').classList.remove('hidden');
+            document.getElementById('countdown-321-display').classList.add('hidden');
+
+            const nextBtn = document.getElementById('award-next-btn');
+            nextBtn.textContent = idx === classAwards.length - 1 ? 'Финал →' : 'Дальше →';
+        }
+
+        function runCountdown321() {
+            clearTimeout(countdown321Timer);
+            const btn = document.getElementById('countdown-321-btn');
+            const disp = document.getElementById('countdown-321-display');
+            btn.classList.add('hidden');
+            disp.classList.remove('hidden');
+
+            const steps = ['3', '2', '1', 'ПОКАЗЫВАЕМ! 👉'];
+            let step = 0;
+
+            function nextStep() {
+                disp.textContent = steps[step];
+                if (step < 3) {
+                    playSound('tick');
+                } else {
+                    playSound('fanfare');
+                }
+                step++;
+                if (step < steps.length) {
+                    countdown321Timer = setTimeout(nextStep, 850);
+                } else {
+                    countdown321Timer = setTimeout(() => {
+                        disp.classList.add('hidden');
+                        btn.classList.remove('hidden');
+                    }, 2200);
+                }
+            }
+            nextStep();
+        }
+
+        function prevAward() {
+            if (state.currentAwardIdx > 0) {
+                playSound('click');
+                state.currentAwardIdx--;
+                saveState();
+                renderAward();
+            }
+        }
+
+        function nextAward() {
+            if (state.currentAwardIdx < classAwards.length - 1) {
+                playSound('click');
+                state.currentAwardIdx++;
+                saveState();
+                renderAward();
+            } else {
+                goToStage(8);
+            }
+        }
+
+        // ==================== ЭТАП 8: ФИНАЛ ====================
+        function renderFinalLeaderboard() {
+            const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+            const medals = ['🥇', '🥈', '🥉'];
+            const container = document.getElementById('final-leaderboard');
+            container.innerHTML = sorted.map((t, idx) => `
+                <div class="flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border
+                    ${idx === 0
+                        ? 'bg-gold/15 border-gold/50 shadow-lg shadow-gold/10'
+                        : 'bg-surfaceLight/75 border-white/10'}">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <span class="text-2xl sm:text-3xl shrink-0">${medals[idx] || `#${idx + 1}`}</span>
+                        <span class="text-lg sm:text-2xl font-black text-cream truncate">${escapeHtml(t.name)}</span>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-black font-mono ${idx === 0 ? 'text-gold' : 'text-cream'} shrink-0">
+                        ${t.score}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== АНИМАЦИЯ ПАДАЮЩЕГО СНЕГА ====================
+        let snowCanvas, snowCtx;
+        let snowflakes = [];
+
+        function initSnow() {
+            snowCanvas = document.getElementById('snow-canvas');
+            snowCtx = snowCanvas.getContext('2d');
+            resizeCanvases();
+
+            snowflakes = [];
+            const count = Math.min(110, Math.floor(window.innerWidth / 12));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    r: Math.random() * 2.4 + 0.8,
+                    vy: Math.random() * 0.75 + 0.35,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    alpha: Math.random() * 0.55 + 0.25,
+                    swing: Math.random() * Math.PI * 2
+                });
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        function animateSnow() {
+            if (snowCtx && snowCanvas) {
+                snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                if (state.snowEnabled) {
+                    for (const f of snowflakes) {
+                        f.swing += 0.012;
+                        f.y += f.vy;
+                        f.x += f.vx + Math.sin(f.swing) * 0.3;
+
+                        if (f.y > snowCanvas.height + 5) {
+                            f.y = -5;
+                            f.x = Math.random() * snowCanvas.width;
+                        }
+                        if (f.x > snowCanvas.width + 5) f.x = -5;
+                        if (f.x < -5) f.x = snowCanvas.width + 5;
+
+                        snowCtx.beginPath();
+                        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+                        snowCtx.fill();
+                    }
+                }
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        // ==================== КОНФЕТТИ ДЛЯ ФИНАЛА ====================
+        let confettiCanvas, confettiCtx;
+        let confettiParticles = [];
+        let confettiAnimating = false;
+
+        function launchConfetti() {
+            confettiCanvas = document.getElementById('confetti-canvas');
+            confettiCtx = confettiCanvas.getContext('2d');
+            resizeCanvases();
+
+            const palette = ['#E5BC69', '#FAF6EE', '#C84B58', '#5CC4A1', '#93C5FD'];
+            for (let i = 0; i < 130; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 260,
+                    w: Math.random() * 9 + 5,
+                    h: Math.random() * 5 + 3,
+                    vy: Math.random() * 3.5 + 2.2,
+                    vx: (Math.random() - 0.5) * 2.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.16,
+                    color: palette[Math.floor(Math.random() * palette.length)]
+                });
+            }
+
+            if (!confettiAnimating) {
+                confettiAnimating = true;
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            if (!confettiCtx || !confettiCanvas) return;
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+            for (const p of confettiParticles) {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.vrot;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rot);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+            }
+
+            if (confettiParticles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimating = false;
+            }
+        }
+
+        function resizeCanvases() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            if (snowCanvas) {
+                snowCanvas.width = w;
+                snowCanvas.height = h;
+            }
+            if (confettiCanvas) {
+                confettiCanvas.width = w;
+                confettiCanvas.height = h;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // Закрытие модалок по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!document.getElementById('reset-modal').classList.contains('hidden')) {
+                    closeResetModal();
+                } else if (!document.getElementById('jeopardy-modal').classList.contains('hidden')) {
+                    closeJeopardyModal(false);
+                }
+            }
+        });
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ====================
+        let uiInitialized = false;
+        let snowInitialized = false;
+
+        function initUI() {
+            if (uiInitialized) return;
+            uiInitialized = true;
+            loadState();
+            updateControlButtons();
+            renderTeams();
+            goToStage(state.currentStage, true);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initUI);
+        } else {
+            initUI();
+        }
+
+        window.onload = function () {
+            initUI();
+            if (!snowInitialized) {
+                snowInitialized = true;
+                initSnow();
+            }
+        };
+    </script>
+</body>
+</html>
